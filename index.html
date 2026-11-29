@@ -380,6 +380,57 @@ body.full #app.scrolled::before{content:"";position:absolute;left:0;right:0;top:
   .tocHd{padding-top:12px}
 }
 @keyframes rtocup{from{transform:translateY(80px);opacity:0}}
+.rrecap .rtocp{width:min(440px,92%)}
+.rcsub{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:5px}
+.rcsub svg{width:12px;height:12px;flex:none}
+.rctabs{display:flex;gap:6px;padding:12px 16px 2px}
+.rctabs button{flex:1;display:flex;align-items:center;justify-content:center;height:38px;border-radius:12px;background:var(--chip);color:var(--text);font-size:14px;font-weight:700}
+.rctabs button.on{background:var(--accent);color:var(--onaccent,#fff)}
+.rcbody{flex:1;overflow:auto;padding:10px 16px max(28px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.rcwel{background:color-mix(in srgb,var(--accent) 13%,transparent);border-radius:16px;padding:14px 16px;margin:4px 0 14px}
+.rcwel b{display:block;font-size:16px;margin-bottom:3px}
+.rcwel p{margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--text2,var(--text))}
+.rcwel button{height:38px;padding:0 16px;border-radius:19px;background:var(--accent);color:var(--onaccent,#fff);font-size:14px;font-weight:700}
+.rch{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 2px 8px}
+.rcch{border-radius:14px;background:var(--chip);margin-bottom:8px;overflow:hidden}
+.rcch summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.rcch summary::-webkit-details-marker{display:none}
+.rcch summary em{flex:none;font-style:normal;font-size:12px;font-weight:800;min-width:26px;height:26px;border-radius:13px;background:var(--surf);display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.rcch summary span{flex:1;min-width:0}
+.rcch summary b{display:block;font-size:14.5px;line-height:1.3}
+.rcch summary small{display:block;font-size:13px;line-height:1.4;color:var(--muted);margin-top:3px}
+.rcch[open] summary small{display:none}
+.rcch summary i{flex:none;width:18px;height:18px;margin-top:4px;opacity:.5;transition:transform .2s;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+.rcch[open] summary i{transform:rotate(180deg)}
+.rcch p{margin:0;padding:0 16px 14px 52px;font-size:14.5px;line-height:1.55;color:var(--text2,var(--text))}
+.rcnow{border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:14px;padding:12px 14px}
+.rcnow b{font-size:14.5px}
+.rcnow .rcbar{height:4px;border-radius:2px;background:var(--chip);margin:8px 0 10px;overflow:hidden}.rcnow .rcbar i{display:block;height:100%;background:var(--accent)}
+.rcnow blockquote{margin:0;font-size:14px;line-height:1.55;color:var(--text2,var(--text));font-family:Georgia,serif;border-left:3px solid var(--line);padding-left:12px}
+.rcnow small{display:block;font-size:12px;color:var(--muted);margin-top:8px}
+.rcnone{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px;line-height:1.5}
+.rcf{display:flex;gap:6px;margin:2px 0 10px;flex-wrap:wrap}
+.rcf button{height:30px;padding:0 12px;border-radius:15px;background:var(--chip);color:var(--text);font-size:13px;font-weight:650}
+.rcf button.on{background:var(--text);color:var(--surf)}
+.rcq{width:100%;height:40px;border-radius:12px;border:0;background:var(--chip);color:var(--text);padding:0 14px;font-size:16px;margin:2px 0 8px}
+.rcp{border-bottom:1px solid var(--line)}
+.rcp>button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 2px;color:var(--text)}
+.rcav{flex:none;width:36px;height:36px;border-radius:18px;background:color-mix(in srgb,var(--accent) 18%,var(--chip));color:var(--accent);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.rcp.term .rcav{border-radius:9px;background:var(--chip);color:var(--muted)}
+.rcpn{flex:1;min-width:0}
+.rcpn b{display:block;font-size:15px}
+.rcpn small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcp.open .rcpn small{display:none}
+.rcp .rcpn small.m{display:none}.rcp.open .rcpn small.m{display:block}
+.rcpx{display:none;padding:0 2px 12px 48px}
+.rcp.open .rcpx{display:block}
+.rcpx>p{margin:0 0 8px;font-size:14.5px;line-height:1.5}
+.rcsn{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--chip);border-radius:12px;padding:9px 11px;margin-top:6px;color:var(--text)}
+.rcsn span{flex:1;font-size:13px;line-height:1.45;color:var(--text2,var(--text));font-family:Georgia,serif}
+.rcsn em{flex:none;font-style:normal;font-size:11.5px;font-weight:800;color:var(--accent);padding-top:2px}
+.rcsn mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.rcfoot{font-size:11.5px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.5}
+
 .cxed{position:fixed;inset:0;z-index:2000;background:#F4F4F6;display:flex;flex-direction:column;font:14px/1.4 system-ui,-apple-system,sans-serif;color:#1B1B1F}
 .cxhead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #E2E2E6;background:#fff;flex-wrap:wrap}
 .cxhead b{font-size:15px}.cxhead #cxst{flex:1;color:#2B6CB0;font-size:12.5px;min-width:120px}
@@ -1126,7 +1177,7 @@ body.full .sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '26.11.2026 14:07';
+var APP_BUILD = '29.11.2026 20:40';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -3451,6 +3502,170 @@ function tocEditorRender(id) {
   });
 }
 
+
+/* ===== Rückblick: „Bisher passiert“ + „Wer ist wer?“ =====
+   texts/recap-<id>.json: { v, book, pages, chapters:[{n,title,from,to,short,sum}], people:[{name,kind,alias,first,info:[{p,t}]}] }
+   Spoilerfrei: Kapitel erscheinen erst, wenn sie zu Ende gelesen sind; Personen erst ab ihrer ersten Seite
+   und immer nur mit dem Wissensstand bis zur aktuellen Seite. */
+var RC_PAUSE_DAYS = 2;
+var RC_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v4.5h4.5"/><path d="M12 7.5V12l3 2"/></svg>';
+function rcLast(id) { var st = shelfSt(); return (st.last && st.last[id]) || null; }
+function rcCurPage() {
+  if (!R) return 0;
+  var c = R.leaves[R.cur] || {}, l = R.spread ? R.leaves[R.cur - 1] : null;
+  return c.type === 'img' ? c.n : (l && l.type === 'img' ? l.n : 0);
+}
+function rcTrack(force) {
+  if (!R || R.preview || kindOf(R.it) !== 'book') return;
+  var n = rcCurPage(); if (!n) return;
+  var st = shelfSt(); st.last = st.last || {};
+  var o = st.last[R.it.id];
+  if (o && o.p === n && !force) return;
+  st.last[R.it.id] = { p: n, t: Date.now() };
+  clearTimeout(rcTrack.tm); rcTrack.tm = setTimeout(savePrefs, 600);
+}
+function rcGoPage(n) {
+  if (!R) return;
+  var i = R.leaves.findIndex(function (l) { return l.type === 'img' && l.n === n; });
+  if (i >= 0) goLeaf(i);
+}
+function closeRecap() { var d = $('#rrecap'); if (!d) return; d.classList.add('out'); setTimeout(function () { d.remove(); }, 220); }
+function rcPages() { return textPages(R && R.txt) || []; }
+function rcPageText(n) { var a = rcPages()[n - 1]; return a ? rcClean(Array.isArray(a) ? a.join(' ') : String(a)) : ''; }
+function rcClean(t) { return String(t || '').replace(/([a-zäöüß]) ?- ([a-zäöüß])/g, '$1$2').replace(/\s+/g, ' ').trim(); }
+function rcEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function rcTerms(e) {
+  var t = [e.name].concat(e.alias || []).filter(function (x) { return x && x.length > 2; });
+  return t.sort(function (a, b) { return b.length - a.length; });
+}
+// Seiten, auf denen ein Name vorkommt – einmal fürs ganze Buch, danach immer nur bis zur Lesestelle gefiltert
+function rcIndex() {
+  if (R.rcIdx) return R.rcIdx;
+  var pages = rcPages(), idx = {};
+  if (!pages.length) return (R.rcIdx = idx);
+  var txt = pages.map(function (a) { return Array.isArray(a) ? a.join(' ') : String(a || ''); });
+  R.recap.people.forEach(function (e, k) {
+    var re = new RegExp('(^|[^A-Za-zÄÖÜäöüß])(' + rcTerms(e).map(rcEsc).join('|') + ')(?![A-Za-zÄÖÜäöüß])');
+    var hits = [];
+    for (var i = 0; i < txt.length; i++) if (re.test(txt[i])) hits.push(i + 1);
+    idx[k] = hits;
+  });
+  return (R.rcIdx = idx);
+}
+function rcSnippet(n, e) {
+  var t = rcPageText(n); if (!t) return '';
+  var terms = rcTerms(e), re = new RegExp('(' + terms.map(rcEsc).join('|') + ')');
+  var sents = t.replace(/([.!?«»])\s+/g, '$1\n').split('\n'), s = '';
+  for (var i = 0; i < sents.length; i++) if (re.test(sents[i])) { s = sents[i]; break; }
+  if (!s) return '';
+  s = s.replace(/^\d{1,3}\s+/, '');
+  if (s.length > 220) { var m = s.search(re), a = Math.max(0, m - 90); s = (a ? '… ' : '') + s.slice(a, a + 200) + ' …'; }
+  return esc(s).replace(new RegExp('(' + terms.map(function (x) { return rcEsc(esc(x)); }).join('|') + ')', 'g'), '<mark>$1</mark>');
+}
+function rcStoryHTML(cur, opt) {
+  var C = R.recap.chapters, h = '';
+  if (opt && opt.days) h += '<div class="rcwel"><b>Willkommen zurück!</b><p>Du hast ' + (opt.days === 1 ? 'einen Tag' : opt.days + ' Tage') + ' nicht in diesem Buch gelesen. Hier ist, was bisher geschah – nur bis zu deiner Seite.</p><button class="bare" data-act="rcclose">Weiterlesen auf Seite ' + cur + '</button></div>';
+  var done = C.filter(function (c) { return cur >= c.to; }), now = null;
+  C.forEach(function (c) { if (cur >= c.from && cur < c.to) now = c; });
+  if (!done.length && !now) return h + '<div class="rcnone">Du bist noch vor dem ersten Kapitel.<br>Sobald du zu lesen beginnst, steht hier, was bisher geschah.</div>';
+  if (done.length) {
+    h += '<div class="rch">Bisher passiert</div>';
+    done.forEach(function (c, i) {
+      h += '<details class="rcch"' + (i === done.length - 1 ? ' open' : '') + '><summary><em>' + c.n + '</em><span><b>' + esc(c.title) + '</b><small>' + esc(c.short) + '</small></span><i></i></summary><p>' + esc(c.sum) + '</p></details>';
+    });
+  }
+  if (now) {
+    var pct = Math.round((cur - now.from + 1) / (now.to - now.from + 1) * 100), paras = [];
+    for (var p = now.from; p <= cur; p++) { var a = rcPages()[p - 1]; if (a) (Array.isArray(a) ? a : [a]).forEach(function (x) { x = rcClean(x); if (x.length > 40) paras.push(x); }); }
+    var ex = paras.slice(-3).join(' ');
+    if (ex.length > 650) ex = '… ' + ex.slice(ex.length - 620).replace(/^\S*\s/, '');
+    h += '<div class="rch">Gerade dabei</div><div class="rcnow"><b>Kapitel ' + now.n + ' · ' + esc(now.title) + '</b><div class="rcbar"><i style="width:' + pct + '%"></i></div>' +
+      (ex ? '<blockquote>' + esc(ex) + '</blockquote><small>Zuletzt gelesen, bis Seite ' + cur + '. Die Zusammenfassung dieses Kapitels erscheint, wenn du es zu Ende gelesen hast.</small>' : '<small>Die Zusammenfassung dieses Kapitels erscheint, wenn du es zu Ende gelesen hast.</small>') + '</div>';
+  }
+  return h + '<div class="rcfoot">Spoilerfrei: Hier steht nur, was bis Seite ' + cur + ' passiert ist.</div>';
+}
+function rcInitials(e) {
+  if (e.kind === 'Begriff') return esc(e.name.replace(/[^A-Za-zÄÖÜ0-9]/g, '').slice(0, 2).toUpperCase());
+  var w = e.name.replace(/[»«]/g, '').split(/\s+/).filter(function (x) { return /^[A-ZÄÖÜ]/.test(x); });
+  return esc(((w[0] || '')[0] || '') + ((w.length > 1 ? w[w.length - 1][0] : '') || ''));
+}
+function rcPeople(cur) {
+  var idx = rcIndex();
+  return R.recap.people.map(function (e, k) {
+    if (e.first > cur) return null;
+    var inf = null; e.info.forEach(function (i) { if (i.p <= cur) inf = i; });
+    if (!inf) return null;
+    var hits = (idx[k] || []).filter(function (n) { return n <= cur; });
+    return { e: e, k: k, t: inf.t, hits: hits, last: hits.length ? hits[hits.length - 1] : inf.p };
+  }).filter(Boolean).sort(function (a, b) { return b.last - a.last || a.e.name.localeCompare(b.e.name); });
+}
+function rcPeopleHTML(cur) {
+  var L = rcPeople(cur), F = R.rcF || 'all', q = (R.rcQ || '').trim().toLowerCase();
+  var list = L.filter(function (x) {
+    if (q) x.score = (x.e.name + ' ' + (x.e.alias || []).join(' ')).toLowerCase().indexOf(q) >= 0 ? 2 : 1;
+    if (F === 'p' && x.e.kind === 'Begriff') return false;
+    if (F === 'b' && x.e.kind !== 'Begriff') return false;
+    if (q) return (x.e.name + ' ' + (x.e.alias || []).join(' ') + ' ' + x.t).toLowerCase().indexOf(q) >= 0;
+    return true;
+  });
+  if (q) list.sort(function (a, b) { return b.score - a.score || b.last - a.last; });
+  var np = L.filter(function (x) { return x.e.kind !== 'Begriff'; }).length;
+  var h = '<input class="rcq" id="rcq" type="search" placeholder="Name suchen …" autocomplete="off" value="' + esc(R.rcQ || '') + '">' +
+    '<div class="rcf"><button class="bare' + (F === 'all' ? ' on' : '') + '" data-rcf="all">Alle ' + L.length + '</button><button class="bare' + (F === 'p' ? ' on' : '') + '" data-rcf="p">Personen ' + np + '</button><button class="bare' + (F === 'b' ? ' on' : '') + '" data-rcf="b">Begriffe ' + (L.length - np) + '</button></div>';
+  if (!L.length) return h + '<div class="rcnone">Bis hierher ist noch niemand vorgekommen.</div>';
+  if (!list.length) return h + '<div class="rcnone">Bis Seite ' + cur + ' nichts gefunden.<br>Vielleicht kommt der Name erst später vor.</div>';
+  h += list.map(function (x) {
+    return '<div class="rcp' + (x.e.kind === 'Begriff' ? ' term' : '') + (R.rcOpen === x.k ? ' open' : '') + '" data-rck="' + x.k + '"><button class="bare" data-rcp="' + x.k + '"><span class="rcav">' + rcInitials(x.e) + '</span><span class="rcpn"><b>' + esc(x.e.name) + '</b><small>' + (x.hits.length ? 'Zuletzt S. ' + x.last + ' · ' : '') + esc(x.t) + '</small><small class="m">' + (x.e.kind === 'Begriff' ? 'Begriff' : 'Person') + (x.hits.length ? ' · zuerst S. ' + x.hits[0] + ' · zuletzt S. ' + x.last : '') + '</small></span></button><div class="rcpx"></div></div>';
+  }).join('');
+  return h + '<div class="rcfoot">Spoilerfrei: Jede Beschreibung kennt nur, was bis Seite ' + cur + ' über die Person bekannt ist.</div>';
+}
+function rcOpenPerson(row, cur) {
+  var k = +row.getAttribute('data-rck'), x = rcPeople(cur).filter(function (y) { return y.k === k; })[0]; if (!x) return;
+  var hs = x.hits, pick = hs.length <= 3 ? hs : [hs[0]].concat(hs.slice(-2));
+  var sn = pick.map(function (n) { var s = rcSnippet(n, x.e); return s ? '<button class="bare rcsn" data-act="rcgo" data-arg="' + n + '"><span>' + s + '</span><em>S. ' + n + '</em></button>' : ''; }).join('');
+  $('.rcpx', row).innerHTML = '<p>' + esc(x.t) + '</p>' + (sn ? '<div class="rch" style="margin-top:6px">Wo kam ' + (x.e.kind === 'Begriff' ? 'das' : 'die Person') + ' vor?</div>' + sn : '');
+}
+function rcRender(tab, opt) {
+  var d = $('#rrecap'); if (!d || !R) return;
+  var cur = rcCurPage(), b = $('#rcbody', d);
+  R.rcTab = tab;
+  $$('[data-rctab]', d).forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-rctab') === tab); });
+  b.innerHTML = tab === 'people' ? rcPeopleHTML(cur) : rcStoryHTML(cur, opt);
+  if (tab === 'people') {
+    var q = $('#rcq', b);
+    q.addEventListener('input', function () { R.rcQ = q.value; var pos = q.selectionStart; rcRender('people'); var q2 = $('#rcq', d); q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (e) {} });
+    $$('[data-rcf]', b).forEach(function (f) { f.addEventListener('click', function () { R.rcF = f.getAttribute('data-rcf'); rcRender('people'); }); });
+    $$('[data-rcp]', b).forEach(function (pb) {
+      pb.addEventListener('click', function () {
+        var row = pb.parentNode, k = +row.getAttribute('data-rck'), on = !row.classList.contains('open');
+        $$('.rcp.open', b).forEach(function (r) { r.classList.remove('open'); });
+        R.rcOpen = on ? k : null;
+        if (on) { row.classList.add('open'); rcOpenPerson(row, cur); }
+      });
+    });
+    var op = $('.rcp.open', b); if (op) rcOpenPerson(op, cur);
+  } else {
+    var o = $$('.rcch', b); if (o.length) { var last = o[o.length - 1]; if (!(opt && opt.days)) setTimeout(function () { last.scrollIntoView({ block: 'nearest' }); }, 30); }
+  }
+}
+function openRecap(tab, opt) {
+  if (!R || !R.recap) return;
+  closeTocSheet();
+  var old = $('#rrecap'); if (old) old.remove();
+  var it = R.it, cur = rcCurPage(); R.rcQ = ''; R.rcOpen = null;
+  var d = document.createElement('div'); d.className = 'rtoc rrecap'; d.id = 'rrecap';
+  d.innerHTML = '<button class="bare rtocscrim" data-act="rcclose" aria-label="Rückblick schließen"></button>' +
+    '<div class="rtocp" role="dialog" aria-label="Rückblick"><i class="tgrab"></i>' +
+    '<div class="tocHd"><img class="tccov" src="' + cover(it) + '" alt=""><div class="tcmeta"><small>Rückblick</small><b>' + esc(label(it)) + '</b><span>Stand: Seite ' + (cur || 1) + ' von ' + (it.totalPages || it.pageCount) + '</span>' +
+    '<span class="rcsub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Ohne Spoiler – nichts nach deiner Seite</span></div>' +
+    '<button class="btn roundbtn tocX" data-act="rcclose" aria-label="Schließen">' + ICON.close + '</button></div>' +
+    '<div class="rctabs"><button class="bare" data-rctab="story">Bisher passiert</button><button class="bare" data-rctab="people">Wer ist wer?</button></div>' +
+    '<div class="rcbody" id="rcbody"></div></div>';
+  var rd = $('.reader'); if (rd) rd.appendChild(d);
+  $$('[data-rctab]', d).forEach(function (t) { t.addEventListener('click', function () { rcRender(t.getAttribute('data-rctab')); }); });
+  rcRender(tab || R.rcTab || 'story', opt);
+}
+
 /* ===== Lesemodus ===== */
 var LM = null;
 async function openLM(issueId, preview, autoplay, focus) {
@@ -4151,17 +4366,27 @@ function openReader(issueId, preview, startPage) {
     if (S.cfg.ads && idx + 1 === S.cfg.adAfter && idx < nums.length - 1) leaves.push({ type: 'ad' });
   });
   if (preview) leaves.push({ type: 'pay' });
-  var start = 0;
+  var start = 0, prevPos = rcLast(it.id);
+  // Bücher: dort weiterlesen, wo man aufgehört hat
+  if (!startPage && !preview && prevPos && kindOf(it) === 'book') startPage = prevPos.p;
   if (startPage) { var si = leaves.findIndex(function (l) { return l.type === 'img' && l.n === Number(startPage); }); if (si >= 0) start = si; }
-  R = { it: it, preview: preview, leaves: leaves, cur: start, fdir: 0, fp: 0, anim: false, txt: null };
+  R = { it: it, preview: preview, leaves: leaves, cur: start, fdir: 0, fp: 0, anim: false, txt: null, prevPos: prevPos };
   DB.get('texts', it.id).then(function (rec) { if (R && R.it.id === it.id) R.txt = rec || null; });
   DB.get('texts', 'toc-' + it.id).then(function (t) { if (R && R.it.id === it.id && tocHas(t)) { R.toc = t; var b = $('#rtocbtn'); if (b) b.hidden = !(t.entries || []).length; paintTocHot(); } }).catch(function () {});
   DB.get('texts', comicKey(it)).then(function (p) { if (R && R.it.id === it.id && hasPanels(p)) { R.pan = p; var b = $('#rgvbtn'); if (b) b.hidden = false; } }).catch(function () {});
+  if (!preview && kindOf(it) === 'book') DB.get('texts', 'recap-' + it.id).then(function (rc) {
+    if (!R || R.it.id !== it.id || !rc || !rc.chapters) return;
+    R.recap = rc; var b = $('#rrecapbtn'); if (b) b.hidden = false;
+    // Nach einer Lesepause automatisch zeigen, was bisher geschah
+    var pp = R.prevPos, days = pp ? (Date.now() - pp.t) / 864e5 : 0;
+    if (pp && days >= RC_PAUSE_DAYS && rc.chapters.length && pp.p >= rc.chapters[0].from) setTimeout(function () { if (R && R.recap === rc) openRecap('story', { days: Math.floor(days) }); }, 700);
+  }).catch(function () {});
   if (S.screen !== 'reader') S.back = S.screen;
   S.screen = 'reader'; S.sheet = null; S.menu = false;
   render();
 }
 function closeReader() {
+  rcTrack(true); closeRecap();
   closeTocSheet();
   if (GV) closeGuided();
   hideTextCard();
@@ -4174,7 +4399,7 @@ function closeReader() {
 function readerHTML() {
   var it = R.it, m = magById(it.magId);
   var h = '<div class="reader"><div class="rtop"><button class="btn roundbtn" data-act="closereader" aria-label="Reader schließen">' + ICON.close + '</button><button class="btn roundbtn rmarkbtn" id="rmarkbtn" data-act="mark" aria-label="Lesezeichen setzen">' + ICON.mark + '</button>' +
-    '<div class="rtitle"><b>' + esc(m.name) + '</b><span>' + (R.preview ? 'Leseprobe · ' : '') + label(it) + '</span></div><div class="rpage" id="rpage"></div><button class="btn roundbtn rtocbtn" id="rtocbtn" data-act="rtoc" aria-label="Inhaltsverzeichnis"' + (R.toc && R.toc.entries && R.toc.entries.length ? '' : ' hidden') + '><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button><button class="btn roundbtn rgvbtn" id="rgvbtn" data-act="guided" aria-label="Bild für Bild lesen"' + (hasPanels(R.pan) ? '' : ' hidden') + '><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg></button><button class="btn roundbtn" data-act="allpages" aria-label="Alle Seiten auf einen Blick">' + ICON.grid + '</button><button class="btn roundbtn" data-act="lmfromreader" aria-label="Lesemodus" style="font-weight:750;font-size:15px">Aa</button><button class="btn roundbtn zoombtn" id="rzoom" data-act="zoom" aria-label="Lupe: Seite vergrößern" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6M11 8v6"/></svg></button></div>' +
+    '<div class="rtitle"><b>' + esc(m.name) + '</b><span>' + (R.preview ? 'Leseprobe · ' : '') + label(it) + '</span></div><div class="rpage" id="rpage"></div><button class="btn roundbtn" id="rrecapbtn" data-act="rrecap" aria-label="Rückblick: Bisher passiert und Wer ist wer" hidden>' + RC_ICON + '</button><button class="btn roundbtn rtocbtn" id="rtocbtn" data-act="rtoc" aria-label="Inhaltsverzeichnis"' + (R.toc && R.toc.entries && R.toc.entries.length ? '' : ' hidden') + '><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button><button class="btn roundbtn rgvbtn" id="rgvbtn" data-act="guided" aria-label="Bild für Bild lesen"' + (hasPanels(R.pan) ? '' : ' hidden') + '><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg></button><button class="btn roundbtn" data-act="allpages" aria-label="Alle Seiten auf einen Blick">' + ICON.grid + '</button><button class="btn roundbtn" data-act="lmfromreader" aria-label="Lesemodus" style="font-weight:750;font-size:15px">Aa</button><button class="btn roundbtn zoombtn" id="rzoom" data-act="zoom" aria-label="Lupe: Seite vergrößern" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6M11 8v6"/></svg></button></div>' +
     '<div class="rstage" id="rstage"><div class="book" id="book">';
   R.leaves.forEach(function (l, i) {
     h += '<div class="leaf" data-i="' + i + '"><div class="face front">';
@@ -4440,6 +4665,7 @@ function updateBook() {
   });
   syncRibbon();
   syncTextMark();
+  if (!T) rcTrack();
   var flapw = $('#flapw'), flap = $('#flap'), ush = $('#ushadow');
   if (geo) {
     var nx = geo.n[0], ny = geo.n[1], k = geo.M[0] * nx + geo.M[1] * ny;
@@ -4956,7 +5182,10 @@ var ACT = {
   tcexpand: function () { if (!TC) return; TC.expanded = !TC.expanded; showTextCard(TC.page, TC.k, TC.off); },
   tclm: function () { if (!TC || !R) return; var f = { page: TC.page, k: TC.k }, id = R.it.id, pv = R.preview; hideTextCard(); openLM(id, pv, false, f); },
   goleaf: function (i) { goLeaf(Number(i)); },
-  rtoc: function () { if ($('#rtoc')) closeTocSheet(); else openTocSheet(); },
+  rtoc: function () { closeRecap(); if ($('#rtoc')) closeTocSheet(); else openTocSheet(); },
+  rrecap: function () { if ($('#rrecap')) closeRecap(); else openRecap('story'); },
+  rcclose: function () { closeRecap(); },
+  rcgo: function (n) { closeRecap(); rcGoPage(Number(n)); },
   rtocclose: function () { closeTocSheet(); },
   rtocgo: function (p) { tocJump(p); },
   allpages: function () { openAllPages(); },
@@ -5214,7 +5443,7 @@ function renderPanel() {
   var allM = S.allMags || mags, kindOf = function (m) { return m.kind || 'mag'; };
   var issueRowHTML = function (it) {
         var sp = samplePagesOf(it);
-        return moveRowHTML(it) + '<div class="irow"><img src="' + cover(it) + '" alt=""><div><span>' + label(it) + '</span><small>' + it.pageCount + ' Seiten' + (it.totalPages > it.pageCount ? ' von ' + it.totalPages : '') + ' · ' + esc(it.price) + ' · Leseprobe: ' + fmtPages(sp) + '</small></div>' + (it.thumbs ? '' : '<button class="del" style="color:#2B6CB0" data-mkthumbs="' + esc(it.id) + '" title="Kleine Vorschaubilder für die Seitenübersicht erzeugen">Vorschau</button>') + '<button class="del" style="color:#2B6CB0" data-trimcover="' + esc(it.id) + '" title="Weißen Rand um das Cover entfernen">Rand weg</button>' + ((magById(it.magId) || {}).kind === 'comic' ? '<button class="del" style="color:#2B6CB0" data-comic="' + esc(it.id) + '" title="Bilder und Texte für Bild-für-Bild-Lesen einrichten">Bild für Bild</button>' : '') + '<button class="del" data-del="' + esc(it.id) + '">Löschen</button></div>' +
+        return moveRowHTML(it) + '<div class="irow"><img src="' + cover(it) + '" alt=""><div><span>' + label(it) + '</span><small>' + it.pageCount + ' Seiten' + (it.totalPages > it.pageCount ? ' von ' + it.totalPages : '') + ' · ' + esc(it.price) + ' · Leseprobe: ' + fmtPages(sp) + '</small></div>' + (it.thumbs ? '' : '<button class="del" style="color:#2B6CB0" data-mkthumbs="' + esc(it.id) + '" title="Kleine Vorschaubilder für die Seitenübersicht erzeugen">Vorschau</button>') + '<button class="del" style="color:#2B6CB0" data-trimcover="' + esc(it.id) + '" title="Weißen Rand um das Cover entfernen">Rand weg</button>' + ((magById(it.magId) || {}).kind === 'book' ? '<button class="del" style="color:#2B6CB0" data-recap="' + esc(it.id) + '" title="Rückblick-Datei (Zusammenfassungen und Personen) hochladen">Rückblick</button>' : '') + ((magById(it.magId) || {}).kind === 'comic' ? '<button class="del" style="color:#2B6CB0" data-comic="' + esc(it.id) + '" title="Bilder und Texte für Bild-für-Bild-Lesen einrichten">Bild für Bild</button>' : '') + '<button class="del" data-del="' + esc(it.id) + '">Löschen</button></div>' +
           '<details class="ed"><summary>Ausgabe bearbeiten</summary>' +
           '<div class="prow"><div class="pf"><label>Einzelpreis</label><input type="text" data-i="' + it.id + '" data-k="price" value="' + esc(it.price) + '"></div><div class="pf"><label>Leseprobe-Seiten</label><input type="text" data-i="' + it.id + '" data-k="sample" value="' + esc(fmtPages(sp).replace(/–/g, '-')) + '"></div></div>' +
           '<div class="pf"><label>Verkauf dieser Ausgabe</label><select data-i="' + it.id + '" data-k="sale"><option value="">Wie beim Magazin (' + SALE[(magById(it.magId) || {}).sale || 'options'] + ')</option>' + Object.keys(SALE).map(function (k) { return '<option value="' + k + '"' + (it.sale === k ? ' selected' : '') + '>' + SALE[k] + '</option>'; }).join('') + '</select></div>' +
@@ -5754,6 +5983,25 @@ function bindPanel() {
     });
   });
   $$('[data-comic]', panel).forEach(function (b) { b.addEventListener('click', function () { openComicEditor(b.getAttribute('data-comic')); }); });
+  $$('[data-recap]', panel).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var it = issueById(b.getAttribute('data-recap')); if (!it) return;
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+      inp.onchange = async function () {
+        var f = inp.files[0]; if (!f) return;
+        try {
+          var rc = JSON.parse(await f.text());
+          if (!rc || !Array.isArray(rc.chapters) || !Array.isArray(rc.people) || !rc.chapters.length) throw new Error('Das ist keine Rückblick-Datei.');
+          if (rc.pages && rc.pages !== it.pageCount && !confirm('Die Rückblick-Datei ist für ' + rc.pages + ' Seiten gemacht, das Buch hat ' + it.pageCount + '. Seiten könnten verrutscht sein. Trotzdem speichern?')) return;
+          b.disabled = true; b.textContent = '…';
+          await DB.put('texts', rc, 'recap-' + it.id);
+          b.disabled = false; b.textContent = 'Rückblick ✓';
+          toast('Rückblick gespeichert: ' + rc.chapters.length + ' Kapitel, ' + rc.people.length + ' Personen und Begriffe');
+        } catch (e) { b.disabled = false; b.textContent = 'Rückblick'; alert('Die Datei konnte nicht übernommen werden: ' + e.message); }
+      };
+      inp.click();
+    });
+  });
   $$('[data-mkthumbs]', panel).forEach(function (b) {
     b.addEventListener('click', async function () {
       var it = issueById(b.getAttribute('data-mkthumbs')); if (!it || b.disabled) return;
