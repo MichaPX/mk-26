@@ -1204,7 +1204,7 @@ var PDF_WORKER_B64 = "LyoqCiAqIEBsaWNzdGFydCBUaGUgZm9sbG93aW5nIGlzIHRoZSBlbnRpcm
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '30.11.2026 14:34';
+var APP_BUILD = '30.11.2026 20:28';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -3715,6 +3715,32 @@ function rcTerms(e) {
   return t.sort(function (a, b) { return b.length - a.length; });
 }
 /* Namen im Text: nur Personen, längste Schreibweise zuerst, Genitiv-s erlaubt */
+/* Rückblick-Datei mit Textankern (für E-Books): Kapitelanfänge und Personen-Infos stehen als kurze
+   Textstellen drin; hier werden daraus die Seiten dieses Buchs. Nicht gefunden → Schätzung über die Position im Buch (f). */
+function rcNorm(t) { return String(t || '').replace(/\u00ad/g, '').replace(/[„“”"‚‘’'«»›‹]/g, '').replace(/-\s+/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function rcResolve(rc, pages) {
+  var full = '', starts = [], hit = 0, est = 0;
+  pages.forEach(function (ps) { starts.push(full.length); full += rcNorm((ps || []).join(' ')) + ' '; });
+  var pageAt = function (i) { var lo = 0, hi = starts.length - 1; while (lo < hi) { var m = (lo + hi + 1) >> 1; if (starts[m] <= i) lo = m; else hi = m - 1; } return lo + 1; };
+  var find = function (a, f, from) {
+    var q = rcNorm(a), i = -1;
+    if (q) { i = full.indexOf(q, from || 0); if (i < 0) i = full.indexOf(q); if (i < 0 && q.length > 40) { i = full.indexOf(q.slice(0, 40), from || 0); if (i < 0) i = full.indexOf(q.slice(0, 40)); } }
+    if (i >= 0) { hit++; return i; }
+    est++; return Math.max(0, Math.min(full.length - 1, Math.round((f || 0) * full.length)));
+  };
+  var cpos = [], prev = 0;
+  rc.chapters.forEach(function (c, k) { var i = find(c.a, c.f, prev); cpos[k] = i; prev = i; c.from = pageAt(i); });
+  var endP = rc.end ? pageAt(find(rc.end.a, rc.end.f, prev)) - 1 : pages.length;
+  rc.chapters.forEach(function (c, k) { var nx = rc.chapters[k + 1]; c.to = nx ? Math.max(c.from, nx.from - 1) : Math.max(c.from, endP); });
+  rc.people.forEach(function (e) {
+    (e.info || []).forEach(function (x) { var k = x.c ? x.c - 1 : 0; x.p = pageAt(find(x.a, x.f, cpos[k] || 0)); });
+    e.info.sort(function (a, b) { return a.p - b.p; });
+    e.first = e.fa ? pageAt(find(e.fa, e.ff, 0)) : (e.info[0] ? e.info[0].p : 1);
+    if (e.info[0] && e.info[0].p < e.first) e.first = e.info[0].p;
+  });
+  rc.pages = pages.length; rc.resolved = { hit: hit, est: est };
+  return rc;
+}
 function rcActive() { return (R && R.recap) || (LM && LM.recap) || null; }
 function rcRe(rc) {
   if (rc._re) return rc._re;
@@ -6143,11 +6169,16 @@ function bindPanel() {
         try {
           var rc = JSON.parse(await f.text());
           if (!rc || !Array.isArray(rc.chapters) || !Array.isArray(rc.people) || !rc.chapters.length) throw new Error('Das ist keine Rückblick-Datei.');
-          if (rc.pages && rc.pages !== it.pageCount && !confirm('Die Rückblick-Datei ist für ' + rc.pages + ' Seiten gemacht, das Buch hat ' + it.pageCount + '. Seiten könnten verrutscht sein. Trotzdem speichern?')) return;
+          if (rc.chapters[0].a) {
+            var tx = textPages((await DB.get('texts', it.id)) || null);
+            if (!tx || !tx.length) throw new Error('Für dieses Buch ist noch kein Text gespeichert. Bitte zuerst den Text aus dem EPUB übernehmen.');
+            rcResolve(rc, tx);
+          }
+          else if (rc.pages && rc.pages !== it.pageCount && !confirm('Die Rückblick-Datei ist für ' + rc.pages + ' Seiten gemacht, das Buch hat ' + it.pageCount + '. Seiten könnten verrutscht sein. Trotzdem speichern?')) return;
           b.disabled = true; b.textContent = '…';
           await DB.put('texts', rc, 'recap-' + it.id);
           b.disabled = false; b.textContent = 'Rückblick ✓';
-          toast('Rückblick gespeichert: ' + rc.chapters.length + ' Kapitel, ' + rc.people.length + ' Personen und Begriffe');
+          toast('Rückblick gespeichert: ' + rc.chapters.length + ' Kapitel, ' + rc.people.length + ' Personen' + (rc.resolved ? ' · ' + rc.resolved.hit + ' Textstellen gefunden' + (rc.resolved.est ? ', ' + rc.resolved.est + ' geschätzt' : '') : ''));
         } catch (e) { b.disabled = false; b.textContent = 'Rückblick'; alert('Die Datei konnte nicht übernommen werden: ' + e.message); }
       };
       inp.click();
@@ -6335,7 +6366,7 @@ async function openTextEpub(buf, idx, opf, spine, tag, txt, opfPath) {
   };
   var chapBase = {}, idPage = {}, rawLinks = [], navT = [];
   try { navT = await epubNavToc(opf, opfPath, txt); } catch (e) {}
-  var chapters = [], pages = [], texts = [], boxes = [], BLOCK = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,dd,dt,figcaption,td,th,pre';
+  var chapters = [], pages = [], texts = [], boxes = [], lines = [], BLOCK = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,dd,dt,figcaption,td,th,pre';
   try {
     for (var si = 0; si < spine.length; si++) {
       var href = spine[si], raw = await txt(href), doc = new DOMParser().parseFromString(raw, 'application/xhtml+xml');
@@ -6348,7 +6379,7 @@ async function openTextEpub(buf, idx, opf, spine, tag, txt, opfPath) {
       if (imEls.length === 1 && plain.length < 40) {
         var isrc = imEls[0].getAttribute('src') || imEls[0].getAttribute('xlink:href') || imEls[0].getAttribute('href');
         var du = await dataURL(zipPath(href, isrc));
-        if (du) { chapBase[href] = pages.length; chapters.push({ cover: du }); pages.push({ c: chapters.length - 1, k: 0 }); texts.push([]); boxes.push([]); continue; }
+        if (du) { chapBase[href] = pages.length; chapters.push({ cover: du }); pages.push({ c: chapters.length - 1, k: 0 }); texts.push([]); boxes.push([]); lines.push([]); continue; }
       }
       if (!plain && !imEls.length) continue;
       for (var im of imEls) {
@@ -6364,7 +6395,7 @@ async function openTextEpub(buf, idx, opf, spine, tag, txt, opfPath) {
       await Promise.all(Array.prototype.slice.call(flow.querySelectorAll('img')).map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; }));
       var fr = flow.getBoundingClientRect(), n = Math.max(1, Math.round((flow.scrollWidth + GAP) / STRIDE));
       var base = pages.length; chapters.push({ x: new XMLSerializer().serializeToString(flow) });
-      for (var k = 0; k < n; k++) { pages.push({ c: chapters.length - 1, k: k }); texts.push([]); boxes.push([]); }
+      for (var k = 0; k < n; k++) { pages.push({ c: chapters.length - 1, k: k }); texts.push([]); boxes.push([]); lines.push([]); }
       // Sprungziele (ids) und Verweise (Links) für das Inhaltsverzeichnis
       chapBase[href] = base;
       Array.prototype.slice.call(flow.querySelectorAll('[id]')).forEach(function (el) { var rs = el.getClientRects(); if (!rs.length) return; idPage[href + '#' + el.id] = base + Math.max(0, Math.min(n - 1, Math.floor((rs[0].left - fr.left + 2) / STRIDE))); });
@@ -6384,6 +6415,21 @@ async function openTextEpub(buf, idx, opf, spine, tag, txt, opfPath) {
         var b = null;
         rs.forEach(function (r) { var p2 = Math.floor((r.left - fr.left + 2) / STRIDE); if (p2 !== pg) return; var x0 = (r.left - fr.left - pg * STRIDE + PX) / PW, x1 = (r.right - fr.left - pg * STRIDE + PX) / PW, y0 = (r.top - fr.top + PT) / PH, y1 = (r.bottom - fr.top + PT) / PH; b = b ? [Math.min(b[0], x0), Math.max(b[1], x1), Math.min(b[2], y0), Math.max(b[3], y1)] : [x0, x1, y0, y1]; });
         texts[base + pg].push(t); boxes[base + pg].push(b || [0, 1, 0, 1]);
+        // Zeilen: Wort für Wort messen, Wörter auf gleicher Höhe ergeben eine Zeile
+        var cur = null, rg = document.createRange(), tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), tn;
+        var flush = function () { if (cur && cur.t) lines[base + cur.pg].push({ t: cur.t, b: [cur.x0, cur.x1, cur.y0, cur.y1].map(r3) }); cur = null; };
+        while ((tn = tw.nextNode())) {
+          var sv = tn.nodeValue, wre = /\S+/g, wm;
+          while ((wm = wre.exec(sv))) {
+            rg.setStart(tn, wm.index); rg.setEnd(tn, wm.index + wm[0].length);
+            var rr = rg.getClientRects(); if (!rr.length) continue;
+            var r0 = rr[0], pg2 = Math.floor((r0.left - fr.left + 2) / STRIDE); if (pg2 < 0 || pg2 >= n) continue;
+            var wx0 = (r0.left - fr.left - pg2 * STRIDE + PX) / PW, wx1 = (r0.right - fr.left - pg2 * STRIDE + PX) / PW, wy0 = (r0.top - fr.top + PT) / PH, wy1 = (r0.bottom - fr.top + PT) / PH;
+            if (!cur || cur.pg !== pg2 || Math.abs(wy0 - cur.y0) > 0.008) { flush(); cur = { pg: pg2, t: '', x0: wx0, x1: wx1, y0: wy0, y1: wy1 }; }
+            cur.t += (cur.t ? ' ' : '') + wm[0]; cur.x0 = Math.min(cur.x0, wx0); cur.x1 = Math.max(cur.x1, wx1); cur.y1 = Math.max(cur.y1, wy1);
+          }
+        }
+        flush();
       });
       host.removeChild(flow);
     }
@@ -6407,7 +6453,7 @@ async function openTextEpub(buf, idx, opf, spine, tag, txt, opfPath) {
       g.drawImage(img, 0, 0);
     },
     toc: async function () { return tocOut; },
-    texts: async function (N) { return { v: 2, pages: texts.slice(0, N), boxes: boxes.slice(0, N) }; },
+    texts: async function (N) { return { v: 2, pages: texts.slice(0, N), boxes: boxes.slice(0, N), lines: lines.slice(0, N) }; },
     destroy: async function () {}
   };
 }
