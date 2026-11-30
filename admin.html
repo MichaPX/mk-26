@@ -654,6 +654,15 @@ body:not(.tablet) .cta .roundbtn,body:not(.tablet) .cta .savebtn{width:40px;heig
 .fsp.serif b{font-family:Georgia,serif;font-weight:400;text-transform:none;letter-spacing:.02em}
 .fsp i{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:calc(var(--w) * .42);height:calc(var(--w) * .42);border-radius:50%;background:rgba(255,255,255,.85)}
 .fsp.unread i{background:var(--accent)}
+.fstk{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin-bottom:8px;padding:0 3px}
+.fsp.lie{margin:0 0 1px;transform:translateX(var(--x,0));background-size:cover;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.3)}
+.fsp.lie:before{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 30%,rgba(255,255,255,0) 55%,rgba(0,0,0,.25))}
+.fsp.lie b{inset:0 20px 0 8px;writing-mode:horizontal-tb;transform:none}
+.fsp.lie b span{padding:1px 5px;white-space:nowrap}
+.fsp.lie i{left:auto;right:6px;bottom:auto;top:50%;transform:translateY(-50%)}
+@media (hover:hover){.fsp.lie:hover{transform:translate(var(--x,0),-4px)}}
+.fsp.lieable:after{content:"";position:absolute;left:50%;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:3px;background:#fff center/9px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 17h16M4 12h16'/%3E%3C/svg%3E");box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.fsp.lie i{width:min(10px,calc(var(--w) * .42));height:min(10px,calc(var(--w) * .42))}
 .cstk{position:relative;z-index:2;flex:none;margin:0 6px 8px 4px;width:var(--cw);height:calc(var(--cw) * 1.5);transform:rotate(-4deg);transform-origin:0 100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cstk u{position:absolute;inset:0;background:#fff center/cover;border-radius:1px 3px 3px 1px;box-shadow:inset 3px 0 4px rgba(0,0,0,.25),2px 3px 8px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.3,.8,.25,1),opacity .3s}
 .cstk u:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,rgba(255,255,255,.25),rgba(255,255,255,0) 40%)}
@@ -1182,7 +1191,7 @@ var PDF_WORKER_B64 = "LyoqCiAqIEBsaWNzdGFydCBUaGUgZm9sbG93aW5nIGlzIHRoZSBlbnRpcm
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '30.11.2026 10:39';
+var APP_BUILD = '30.11.2026 12:47';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -2210,6 +2219,26 @@ function flatSpine(it, tab) {
   var w = Math.max(18, Math.min(38, Math.round(14 + pc / 26))), ht = Math.round((tab ? 178 : 150) + k % (tab ? 40 : 34)), title = it.title || m.name || '';
   return { w: w, html: '<button data-key="' + esc(it.id) + '" class="fsp' + (k % 3 === 0 ? ' serif' : '') + (isReadIt(it) ? '' : ' unread') + '" data-fsp="' + esc(it.id) + '" aria-label="' + esc(title) + '" style="--w:' + w + 'px;width:' + w + 'px;height:' + ht + 'px;background-image:url(\'' + cover(it) + '\');--bp:' + (k % 100) + '%;--lab:rgba(0,0,0,' + (0.25 + (k % 4) * .1) + ')"><b><span>' + esc(title) + '</span></b><i></i></button>' };
 }
+// liegendes Buch: gleicher Rücken wie stehend, nur quer – Titel waagerecht lesbar
+function flatLie(it, tab) {
+  var f = flatSpine(it, tab), k = hash3(it.id), w = f.w, L = Math.round((tab ? 150 : 124) + k % 22);
+  return { w: L, h: w, html: f.html.replace('class="fsp', 'class="fsp lie').replace(/width:\d+px;height:\d+px/, 'width:' + L + 'px;height:' + w + 'px;--x:' + ((k % 9) - 4) + 'px') };
+}
+// automatisch liegende Stapel: hier und da 2–4 Bücher hintereinander; der Leser kann jedes Buch selbst umlegen
+function fLieMap(items) {
+  var st = shelfSt(), own = st.lie || {}, auto = {}, i = 0;
+  while (i < items.length) {
+    var o = items[i];
+    if (!o.ser && i > 0 && hash3(o.id) % 5 === 0) {
+      var n = 2 + hash3(o.id + 'n') % 3, c = 0;
+      for (var j = i; j < items.length && c < n && !items[j].ser; j++, c++) auto[items[j].id] = true;
+      i = j + 1; continue;
+    }
+    i++;
+  }
+  var out = {}; items.forEach(function (o) { if (!o.ser) out[o.id] = own[o.id] != null ? !!own[o.id] : !!auto[o.id]; });
+  return out;
+}
 function cstackHTML(id) {
   var o = CSER[id], vis = o.ord.slice(0, 5), st = '';
   for (var q = vis.length - 1; q >= 0; q--) { var it = o.list[vis[q]]; st += '<u' + (q === 0 ? ' class="front" data-rack="' + esc(it.id) + '"' : '') + ' style="transform:translate(' + (q * 4) + 'px,' + (-q * 2.5) + 'px);background-image:url(\'' + cover(it) + '\')"></u>'; }
@@ -2243,17 +2272,28 @@ function libFlatRegalHTML(lib) {
     var known = items.filter(function (o) { return pos[key(o)] != null; }).sort(function (a, b) { return pos[key(a)] - pos[key(b)]; }), ki = 0;
     items = items.map(function (o) { return pos[key(o)] != null ? known[ki++] : o; });
   }
-  var cw = tab ? 104 : 86, fach = '', used = 0, out = '';
+  var cw = tab ? 104 : 86, fach = '', used = 0, out = '', lie = fLieMap(items);
+  var close = function () { out += '<div class="fach">' + fach + '</div>'; fach = ''; used = 0; };
+  // liegende Bücher, die direkt hintereinander kommen, werden zu einem Stapel (außer beim Einräumen)
+  var blocks = [];
   items.forEach(function (o) {
+    if (!o.ser && lie[o.id] && !S.fedit) {
+      var last = blocks[blocks.length - 1], f = flatLie(o, tab);
+      if (last && last.stack && last.stack.length < 5 && last.hh + f.h <= (tab ? 170 : 140)) { last.stack.push(f); last.hh += f.h; last.w = Math.max(last.w, f.w); }
+      else blocks.push({ stack: [f], hh: f.h, w: f.w });
+    } else blocks.push(o);
+  });
+  blocks.forEach(function (o) {
     var w, x;
-    if (o.ser) { w = cw + 22; x = '<div class="cstk" data-key="ser:' + esc(o.ser) + '" data-cser="' + esc(o.ser) + '" style="--cw:' + cw + 'px">' + cstackHTML(o.ser) + '</div>'; }
-    else { var f = flatSpine(o, tab); w = f.w; x = f.html; }
-    if (used && used + w + 1 > W) { out += '<div class="fach">' + fach + '</div>'; fach = ''; used = 0; }
+    if (o.stack) { w = o.w + 6; x = '<div class="fstk">' + o.stack.map(function (f) { return f.html; }).join('') + '</div>'; }
+    else if (o.ser) { w = cw + 22; x = '<div class="cstk" data-key="ser:' + esc(o.ser) + '" data-cser="' + esc(o.ser) + '" style="--cw:' + cw + 'px">' + cstackHTML(o.ser) + '</div>'; }
+    else { var f = flatSpine(o, tab); w = f.w; x = f.html; if (S.fedit && lie[o.id]) x = x.replace('class="fsp', 'data-lie="1" class="fsp lieable'); }
+    if (used && used + w + 1 > W) close();
     fach += x; used += w + 1;
   });
-  out += '<div class="fach">' + fach + '</div>';
+  close();
   var bar = F !== 'all' ? '' : S.fedit
-    ? '<div class="fedit"><span>Ziehen zum Umstellen – rastet am Regal ein</span><div><button class="btn sbtn" data-fedit="reset">Zurücksetzen</button><button class="btn pbtn" data-fedit="done">Fertig</button></div></div>'
+    ? '<div class="fedit"><span>Ziehen zum Umstellen · Antippen: Buch hinlegen oder aufstellen</span><div><button class="btn sbtn" data-fedit="reset">Zurücksetzen</button><button class="btn pbtn" data-fedit="done">Fertig</button></div></div>'
     : '<div class="lhint" style="text-align:center"><button class="btn sbtn zarr" data-fedit="on">Regal selbst einräumen</button></div>';
   return { html: h + (S.fedit ? bar : '') + '<div class="fcase' + (S.fedit ? ' edit' : '') + '">' + out + '</div>' + (S.fedit ? '' : bar) + '</div>', keys: [] };
 }
@@ -2296,7 +2336,10 @@ function bindFlatDrag() {
       };
       var up = function () {
         document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
-        if (!moved) return;
+        if (!moved) {
+          if (el.hasAttribute('data-fsp')) { var st0 = shelfSt(); st0.lie = st0.lie || {}; st0.lie[el.getAttribute('data-key')] = !el.hasAttribute('data-lie'); savePrefs(); rerender(); }
+          return;
+        }
         var gb = ghost.getBoundingClientRect(), tb = el.getBoundingClientRect();
         el.classList.remove('fhole');
         // einrasten: Geist gleitet an den neuen Platz
@@ -2543,7 +2586,7 @@ function pullOut(el, dragged) {
     '<div class="f front" style="background-image:url(\'' + cover(it) + '\');transform:translateZ(' + (D / 2) + 'px)"><i class="lit"></i></div>' +
     (b3 ? '<div class="f" style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(-90deg) translateZ(' + (W / 2) + 'px)"><div class="lib3d" style="position:absolute;inset:0;padding:0"><div class="' + el.className.replace(/\b(out|gone|unread)\b/g, '') + '" style="' + el.getAttribute('style').replace(/transform:[^;]*;?/, '').replace(/--w:[^;]*/, '--w:' + D + 'px').replace(/--h:[^;]*/, '--h:' + H + 'px').replace(/--d:[^;]*/, '--d:0px') + '"><div class="f sp" style="transform:none">' + (el.querySelector('.sp') || {}).innerHTML + '</div></div></div></div>' +
       '<div class="f" style="left:0;top:' + ((H - D) / 2) + 'px;width:' + W + 'px;height:' + D + 'px;transform:rotateX(90deg) translateZ(' + (H / 2) + 'px);background:repeating-linear-gradient(90deg,#DCC594 0 2px,#BFA36C 2px 3px)"></div>' : '') +
-    '<div class="f"' + (b3 ? ' hidden' : '') + ' style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(-90deg) translateZ(' + (W / 2) + 'px)"><div class="lsp" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none;transition:none;--sw:' + D + 'px;--sh:' + H + 'px;--sc:' + c.bg + ';--ink:' + c.ink + '">' + (fs ? '<div class="' + el.className.replace(/\b(out|gone)\b/g, '') + '" style="' + el.getAttribute('style').replace(/--w:[^;]*/, '--w:' + D + 'px').replace(/(^|;)\s*width:[^;]*/, '$1width:100%').replace(/(^|;)\s*height:[^;]*/, '$1height:100%').replace(/transform:[^;]*;?/, '') + ';position:absolute;inset:0;margin:0;transform:none;box-shadow:none;transition:none">' + el.innerHTML + '</div>' : spineHTML(it)) + '</div></div>' +
+    '<div class="f"' + (b3 ? ' hidden' : '') + ' style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(-90deg) translateZ(' + (W / 2) + 'px)"><div class="lsp" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none;transition:none;--sw:' + D + 'px;--sh:' + H + 'px;--sc:' + c.bg + ';--ink:' + c.ink + '">' + (fs ? '<div class="' + el.className.replace(/\b(out|gone|lie|lieable)\b/g, '') + '" style="' + el.getAttribute('style').replace(/--w:[^;]*/, '--w:' + D + 'px').replace(/(^|;)\s*width:[^;]*/, '$1width:100%').replace(/(^|;)\s*height:[^;]*/, '$1height:100%').replace(/transform:[^;]*;?/, '') + ';position:absolute;inset:0;margin:0;transform:none;box-shadow:none;transition:none">' + el.innerHTML + '</div>' : spineHTML(it)) + '</div></div>' +
     '<div class="f edge" style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(90deg) translateZ(' + (W / 2) + 'px)"></div>' +
     '<div class="f back" style="transform:rotateY(180deg) translateZ(' + (D / 2) + 'px)"></div></div></div><div class="ldet" id="ldet" role="dialog" aria-label="' + esc(label(it)) + '"></div>';
   app.appendChild(ov);
