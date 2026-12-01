@@ -466,6 +466,11 @@ body.full #app.scrolled::before{content:"";position:absolute;left:0;right:0;top:
 .spchoice button i{grid-row:1/3;width:34px;height:48px;border-radius:4px 4px 2px 2px}
 .spchoice button b{font-size:13.5px}.spchoice button small{font-size:12px;color:#6B6B73}
 .spchoice button.on{border-color:#2B6CB0;background:#EAF1FB}.spchoice button.on b{color:#2B6CB0}
+.tphead{display:flex;align-items:center;gap:12px;order:-2}.tphead img,.tphead i.dot{width:44px;height:44px;border-radius:22px;object-fit:cover;flex:none}
+.tphead b{font-size:16px}.tphead small{display:block;font-size:12.5px;color:#6B6B73;font-weight:500}
+.bkpane>[data-tabc]{order:6}.bkpane>div[data-tabc][hidden]{display:none}.bkpane>div[data-tabc]{padding-top:8px}
+.tpane .tiss>.imove:first-child{margin-top:4px}.tpane .tiss .tirow{border-top:1px solid #F0EEE9;padding-top:6px;margin-top:8px}
+.bkli .lgdot{width:28px;height:28px;border-radius:14px;flex:none;object-fit:cover}
 .bkmd{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
 .bklist{border:1px solid #E4E3DF;border-radius:12px;background:#fff;overflow:hidden;position:sticky;top:10px;max-height:calc(100vh - 40px);overflow-y:auto}
 .bkfind{display:flex;gap:6px;padding:8px;border-bottom:1px solid #F0EEE9;position:sticky;top:0;background:#fff;z-index:1}
@@ -479,8 +484,8 @@ body.full #app.scrolled::before{content:"";position:absolute;left:0;right:0;top:
 .bkli small{font-size:12px;color:#6B6B73}
 .bkdet .bkpane{border:1px solid #E4E3DF;border-radius:12px;padding:12px 14px;background:#fff;display:flex;flex-direction:column}
 .bkdet .bkpane[hidden]{display:none}
-.bkpane .irow{order:-2;border:0;padding:0 0 4px}.bkpane .irow img{width:64px;height:92px;flex-basis:64px;border-radius:4px}
-.bkpane .irow span{font-size:16px;font-weight:700}.bkpane .irow{flex-wrap:wrap}.bkpane .irow>div{flex:1 1 calc(100% - 90px);min-width:0}.bkpane .irow>button{margin-top:6px}.bkpane .irow>img+div+button{margin-left:76px}
+.bkb.bkpane .irow{order:-2;border:0;padding:0 0 4px}.bkb.bkpane .irow img{width:64px;height:92px;flex-basis:64px;border-radius:4px}
+.bkb.bkpane .irow span{font-size:16px;font-weight:700}.bkb.bkpane .irow{flex-wrap:wrap}.bkb.bkpane .irow>div{flex:1 1 calc(100% - 90px);min-width:0}.bkb.bkpane .irow>button{margin-top:6px}.bkb.bkpane .irow>img+div+button{margin-left:76px}
 .bkpane .bktabs{order:5;display:flex;gap:4px;margin:14px 0 0;border-bottom:1px solid #ECEAE5}
 .bktabs button{border:0;background:none;padding:8px 12px;font:600 13px system-ui;color:#6B6B73;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .bktabs button.on{color:#2B6CB0;border-bottom-color:#2B6CB0}
@@ -1250,7 +1255,7 @@ body.full .sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '01.12.2026 13:23';
+var APP_BUILD = '01.12.2026 13:56';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -2704,8 +2709,10 @@ function lpState(t) {
   var qx = x0 + (x1 - x0) * .15, qy = Math.min(y0, y1) - 70;
   var iv = 1 - v, x = iv * iv * x0 + 2 * iv * v * qx + v * v * x1, y = iv * iv * y0 + 2 * iv * v * qy + v * v * y1;
   var s = o.s0 + (1 - o.s0) * v, ry = 90 * (1 - v), rz = -5 * Math.sin(Math.PI * v);
+  var la = o.lie ? 90 * (1 - lpSmooth(.04, .5, t)) : 0;   // liegendes Buch: beim Anheben aufrichten
+  if (o.lie && o.ox != null) { x += o.ox * la / 90; y += o.oy * la / 90; }
   return {
-    tf: 'translate3d(' + x.toFixed(2) + 'px,' + (y - o.H / 2).toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ') rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)',
+    tf: 'translate3d(' + x.toFixed(2) + 'px,' + (y - o.H / 2).toFixed(2) + 'px,0) rotateZ(' + la.toFixed(2) + 'deg) scale(' + s.toFixed(4) + ') rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)',
     op: Math.min(1, v * 1.3), lit: ry / 90 * .55
   };
 }
@@ -2751,7 +2758,8 @@ function pullOut(el, dragged) {
   // aktuelle Lage des Rückens (inkl. schon gezogenem Stück) messen, dann zurück auf Ruhelage rechnen
   var b3 = el.classList.contains('bk'), cur = (b3 && el.querySelector('.sp') || el).getBoundingClientRect(), dragUp = 0;
   var m = /translateY\((-?[\d.]+)px\)/.exec(el.style.transform || ''); if (m) dragUp = -Number(m[1]);
-  var sw = cur.width / z, sh = cur.height / z, cx = (cur.left - sr.left) / z + sw / 2, cy = (cur.top - sr.top) / z + sh / 2 + dragUp;
+  var lie = !b3 && el.classList.contains('fsp') && el.classList.contains('lie');   // quer liegendes Buch: Länge und Dicke tauschen, es wird beim Herausnehmen aufgerichtet
+  var sw = (lie ? cur.height : cur.width) / z, sh = (lie ? cur.width : cur.height) / z, cx = (cur.left - sr.left) / z + sw / 2, cy = (cur.top - sr.top) / z + sh / 2 + dragUp;
   var ar = it.aspect || 1.33, W = Math.min(app.offsetWidth * 0.48, 200), H = W * ar, D = b3 ? Math.max(18, Math.min(52, (parseFloat(el.style.getPropertyValue('--w')) || 30) * H / (parseFloat(el.style.getPropertyValue('--h')) || 200))) : el.classList.contains('fsp') ? Math.max(10, Math.min(90, sw * H / Math.max(sh, 1))) : Math.max(sw, 10);   // Regal frontal: Rücken nach dem Skalieren genau so breit wie im Regal
   var c = spineCol(it), fs = el.classList.contains('fsp');
   var ov = document.createElement('div'); ov.className = 'lovl on'; ov.id = 'lovl'; ov.style.pointerEvents = 'none';
@@ -2764,11 +2772,16 @@ function pullOut(el, dragged) {
     '<div class="f edge" style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(90deg) translateZ(' + (W / 2) + 'px)"></div>' +
     '<div class="f back" style="transform:rotateY(180deg) translateZ(' + (D / 2) + 'px)"></div></div></div><div class="ldet" id="ldet" role="dialog" aria-label="' + esc(label(it)) + '"></div>';
   app.appendChild(ov);
-  LP = { b3: b3, el: el, it: it, mag: $('#lmag'), scrim: $('.lscrim', ov), lit: $('#lmag .lit'), W: W, H: H, s0: sh / H, cx: cx, cy: cy, pull: sh * .55,
+  LP = { b3: b3, lie: lie, el: el, it: it, mag: $('#lmag'), scrim: $('.lscrim', ov), lit: $('#lmag .lit'), W: W, H: H, s0: sh / H, cx: cx, cy: cy, pull: sh * .55,
     tx: app.offsetWidth / 2, ty: 64 + H / 2 + 8, t: 0, started: Date.now() };
   if (b3) LP.mag.style.transformOrigin = '50% 50%';
   var startT = dragged ? Math.min(.3, .32 * Math.min(1, dragUp / LP.pull)) : 0;
   lpFrame(startT);
+  if (lie) {   // Drehpunkt ausgleichen: Rücken soll genau dort anfangen, wo das liegende Buch lag
+    var fsr = ($('.lspfs', ov) || LP.mag).getBoundingClientRect();
+    LP.ox = (cur.left + cur.width / 2 - (fsr.left + fsr.width / 2)) / z; LP.oy = (cur.top + cur.height / 2 - (fsr.top + fsr.height / 2)) / z;
+    lpFrame(startT);
+  }
   el.classList.add('gone'); el.style.transition = 'none'; el.style.transform = '';
   var shown = false;
   lpRun(startT, 1, dragged ? 640 : 760, function () { if (LP && LP.mag) LP.mag.classList.add('rest'); });
@@ -5914,11 +5927,29 @@ function renderPanel() {
     r += issuesOf(m.id).map(issueRowHTML).join('') + '</div></details>';
     return r;
   };
+  var titlePaneHTML = function (m, on) {
+    var kd = kindOf(m), iss = issuesOf(m.id), full = titleHTML(m);
+    var a = full.indexOf('<details class="ed">'), b = full.indexOf('</details>', a) + 10;
+    var edit = full.slice(a, b).replace('<details class="ed">', '<details class="ed" data-tabc="edit">');
+    return '<div class="bk bkpane tpane" data-bkpane="' + esc(m.id) + '"' + (on ? '' : ' hidden') + '>' +
+      '<div class="tphead">' + (S.logos[m.id] ? '<img src="' + S.logos[m.id] + '" alt="">' : '<i class="dot" style="background:' + esc(m.color || '#888') + '"></i>') + '<span><b>' + esc(m.name) + '</b><small>' + iss.length + (iss.length === 1 ? ' Ausgabe' : ' Ausgaben') + '</small></span></div>' +
+      '<div class="bktabs"><button data-bktab="iss">Ausgaben</button><button data-bktab="edit">' + K1[kd] + ' bearbeiten</button></div>' +
+      '<div class="tiss" data-tabc="iss">' + (iss.length ? iss.map(function (it, i) { return '<div class="' + (i ? 'tirow' : '') + '">' + issueRowHTML(it) + '</div>'; }).join('') : '<div class="help">Noch keine Ausgaben.</div>') + '</div>' + edit + '</div>';
+  };
   ['mag', 'comic'].forEach(function (kd) {
     var list = mags.filter(function (m) { return kindOf(m) === kd; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'de'); });
     var empty = allM.filter(function (m) { return kindOf(m) === kd && !issuesOf(m.id).length; });
     h += '<div class="psec"><h2>' + KN[kd] + '</h2><div class="help" style="margin-top:0">' + (kd === 'mag' ? 'Jede Zeitschrift ist im Kiosk unter „Zeitschriften“ ein eigener Filter-Knopf. Hier stellst du pro Titel Name, Logo, Verkauf und Abo ein und siehst seine Ausgaben.' : 'Jede Reihe (z. B. Batman, Superman) ist im Kiosk unter „Comics“ ein eigener Filter-Knopf. Hier stellst du pro Reihe Name, Logo, Verkauf und Abo ein und siehst ihre Hefte.') + '</div>' + dupNote(kd);
-    if (list.length) h += '<div class="ktools"><input type="search" class="admFind" placeholder="' + (kd === 'mag' ? 'Zeitschrift' : 'Reihe') + ' suchen …"><button class="ghost admAll">Alle aufklappen</button></div><div class="ilist">' + list.map(titleHTML).join('') + '</div>';
+    if (list.length) {
+      var openM = list.filter(function (m) { return ADMOPEN[m.id]; })[0];
+      var selM = openM ? openM.id : list.some(function (m) { return m.id === ADMSTATE['sel_' + kd]; }) ? ADMSTATE['sel_' + kd] : list[0].id;
+      list.forEach(function (m) { ADMOPEN[m.id] = false; });
+      ADMSTATE['sel_' + kd] = selM;
+      var logoOf = function (m) { return S.logos[m.id] ? '<img class="lgdot" src="' + S.logos[m.id] + '" alt="">' : '<i class="lgdot" style="background:' + esc(m.color || '#888') + '"></i>'; };
+      h += '<div class="bkmd" data-mdk="' + kd + '"><div class="bklist"><div class="bkfind"><input type="search" class="bkFind" placeholder="' + (kd === 'mag' ? 'Zeitschrift' : 'Reihe') + ' suchen …" style="flex:1"></div>' +
+        list.map(function (m) { var n = issuesOf(m.id).length; return '<button class="bkli' + (m.id === selM ? ' on' : '') + '" data-bksel="' + esc(m.id) + '" data-bkg="" data-bkq="' + esc(String(m.name || '').toLowerCase()) + '">' + logoOf(m) + '<span><b>' + esc(m.name) + '</b><small>' + n + (n === 1 ? ' Ausgabe' : ' Ausgaben') + '</small></span></button>'; }).join('') +
+        '<div class="help bknone" hidden>Nichts gefunden.</div></div><div class="bkdet">' + list.map(function (m) { return titlePaneHTML(m, m.id === selM); }).join('') + '</div></div>';
+    }
     else h += '<div class="pempty">Noch keine ' + KN[kd] + '. Lade unter „Hochladen“ eine Ausgabe hoch und wähle den Bereich „' + (kd === 'mag' ? 'Zeitschrift' : 'Comic') + '“.</div>';
     if (empty.length) h += '<div class="adblock"><b>Leere Einträge (ohne Ausgaben)</b><div class="help">Erscheinen nicht im Kiosk.</div>' + empty.map(function (m) { return '<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1">' + esc(m.name) + '</span><button class="ghost red" data-delmag="' + esc(m.id) + '">Löschen</button></div>'; }).join('') + '</div>';
     h += '</div>';
@@ -5938,10 +5969,10 @@ function renderPanel() {
       if (noG) h += '<div class="help">' + noG + (noG === 1 ? ' Buch hat' : ' Bücher haben') + ' noch kein Genre.</div>';
       h += '</details>';
       var sel = books.some(function (it) { return it.id === ADMSTATE.bkSel; }) ? ADMSTATE.bkSel : books[0].id;
-      h += '<div class="bkmd"><div class="bklist"><div class="bkfind"><input type="search" id="bkFind" placeholder="Buch suchen …"><select id="bkGenre"><option value="">Alle Genres</option>' + gs.map(function (g) { return '<option value="' + esc(catKey(g.name)) + '">' + esc(g.name) + '</option>'; }).join('') + '</select></div>' +
+      h += '<div class="bkmd" data-mdk="book"><div class="bklist"><div class="bkfind"><input type="search" id="bkFind" placeholder="Buch suchen …"><select id="bkGenre"><option value="">Alle Genres</option>' + gs.map(function (g) { return '<option value="' + esc(catKey(g.name)) + '">' + esc(g.name) + '</option>'; }).join('') + '</select></div>' +
         books.map(function (it) { var g = genreOf(it); return '<button class="bkli' + (it.id === sel ? ' on' : '') + '" data-bksel="' + esc(it.id) + '" data-bkg="' + esc(catKey(g)) + '" data-bkq="' + esc(String(label(it) + ' ' + (g || '')).toLowerCase()) + '"><img src="' + cover(it) + '" alt=""><span><b>' + esc(label(it)) + '</b><small>' + esc(g || 'ohne Genre') + ' · ' + (it.totalPages || it.pageCount) + ' S.</small></span></button>'; }).join('') +
         '<div class="help bknone" hidden>Kein Buch gefunden.</div></div>' +
-        '<div class="bkdet">' + books.map(function (it) { return '<div class="bk bkpane" data-bkpane="' + esc(it.id) + '"' + (it.id === sel ? '' : ' hidden') + '><div class="bktabs"><button data-bktab="ed">Allgemein</button><button data-bktab="toc">Inhaltsverzeichnis</button><button data-bktab="rc">Rückblick</button></div>' + issueRowHTML(it) + '</div>'; }).join('') + '</div></div>';
+        '<div class="bkdet">' + books.map(function (it) { return '<div class="bk bkpane bkb" data-bkpane="' + esc(it.id) + '"' + (it.id === sel ? '' : ' hidden') + '><div class="bktabs"><button data-bktab="ed">Allgemein</button><button data-bktab="toc">Inhaltsverzeichnis</button><button data-bktab="rc">Rückblick</button></div>' + issueRowHTML(it) + '</div>'; }).join('') + '</div></div>';
     } else h += '<div class="pempty">Noch keine Bücher. Lade unter „Hochladen“ ein EPUB oder PDF hoch und wähle den Bereich „Buch“.</div>';
     h += '</div>';
   })();
@@ -6321,30 +6352,32 @@ function bindPanel() {
     });
   });
   $$('[data-spcov]', panel).forEach(function (b) { b.addEventListener('click', function () { S.cfg.spineCover = b.getAttribute('data-spcov') === '1'; $$('[data-spcov]', panel).forEach(function (x) { x.classList.toggle('on', x === b); }); savePrefs(); rerender(); toast(S.cfg.spineCover ? 'Generierte Rücken aus dem Cover' : 'Farbige Rücken'); }); });
-  (function () {
-    var md = $('.bkmd', panel); if (!md) return;
-    var tabOf = function (d) { return d.classList.contains('tocd') ? 'toc' : d.classList.contains('rcd') ? 'rc' : 'ed'; };
+  $$('.bkmd', panel).forEach(function (md) {
+    var kd = md.getAttribute('data-mdk'), isB = kd === 'book', tkey = isB ? 'bkTab' : 'tTab', skey = isB ? 'bkSel' : 'sel_' + kd;
+    var tabOf = function (d) { return d.getAttribute('data-tabc') || (d.classList.contains('tocd') ? 'toc' : d.classList.contains('rcd') ? 'rc' : 'ed'); };
     var applyTab = function (pane) {
-      var t = ADMSTATE.bkTab || 'ed';
+      var t = ADMSTATE[tkey] || (isB ? 'ed' : 'iss');
       $$('[data-bktab]', pane).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-bktab') === t); });
       $$(':scope>details.ed', pane).forEach(function (d) { var want = tabOf(d) === t; if (d.open !== want) d.open = want; });
+      $$(':scope>div[data-tabc]', pane).forEach(function (d) { d.hidden = d.getAttribute('data-tabc') !== t; });
     };
     var show = function (id) {
-      ADMSTATE.bkSel = id; admSave();
+      ADMSTATE[skey] = id; admSave();
       $$('.bkli', md).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-bksel') === id); });
-      $$('.bkpane', md).forEach(function (p) { var on = p.getAttribute('data-bkpane') === id; p.hidden = !on; if (on) applyTab(p); });
-      if (window.innerWidth <= 820) { var p = $('.bkpane:not([hidden])', md); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      $$(':scope>.bkdet>.bkpane', md).forEach(function (p) { var on = p.getAttribute('data-bkpane') === id; p.hidden = !on; if (on) applyTab(p); });
+      if (window.innerWidth <= 820) { var p = $(':scope>.bkdet>.bkpane:not([hidden])', md); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     };
     $$('.bkli', md).forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-bksel')); }); });
-    $$('[data-bktab]', md).forEach(function (b) { b.addEventListener('click', function () { ADMSTATE.bkTab = b.getAttribute('data-bktab'); admSave(); applyTab(b.closest('.bkpane')); }); });
+    $$('[data-bktab]', md).forEach(function (b) { b.addEventListener('click', function () { ADMSTATE[tkey] = b.getAttribute('data-bktab'); admSave(); applyTab(b.closest('.bkpane')); }); });
+    var fi = $('#bkFind', md) || $('.bkFind', md), gsel = $('#bkGenre', md);
     var flt = function () {
-      var q = ($('#bkFind', md).value || '').trim().toLowerCase(), g = $('#bkGenre', md).value, n = 0;
+      var q = (fi.value || '').trim().toLowerCase(), g = gsel ? gsel.value : '', n = 0;
       $$('.bkli', md).forEach(function (b) { var ok = (!q || b.getAttribute('data-bkq').indexOf(q) >= 0) && (!g || b.getAttribute('data-bkg') === g); b.hidden = !ok; if (ok) n++; });
       $('.bknone', md).hidden = n > 0;
     };
-    $('#bkFind', md).addEventListener('input', flt); $('#bkGenre', md).addEventListener('change', flt);
-    var cur = $('.bkpane:not([hidden])', md); if (cur) applyTab(cur);
-  })();
+    if (fi) fi.addEventListener('input', flt); if (gsel) gsel.addEventListener('change', flt);
+    var cur = $(':scope>.bkdet>.bkpane:not([hidden])', md); if (cur) applyTab(cur);
+  });
   $$('[data-admkind]', panel).forEach(function (b) { b.addEventListener('click', function () { S.admKind = b.getAttribute('data-admkind'); renderPanel(); }); });
   $$('details.tocd', panel).forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) tocEditorOpen(d.getAttribute('data-tocid')); }); });
   $$('details.rcd', panel).forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) rcEditorOpen(d.getAttribute('data-rcid')); }); });
