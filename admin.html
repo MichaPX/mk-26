@@ -409,8 +409,9 @@ body.full #app.scrolled::before{content:"";position:absolute;left:0;right:0;top:
 .rcolder>summary i{margin-left:auto;width:18px;height:18px;opacity:.5;transition:transform .2s;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 .rcolder[open]>summary i{transform:rotate(180deg)}
 .rcav{flex:none;width:38px;height:38px;border-radius:19px;background:color-mix(in srgb,var(--accent) 18%,var(--chip));color:var(--accent);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
-.rcn{text-decoration:underline dotted color-mix(in srgb,currentColor 32%,transparent);text-underline-offset:3px;cursor:pointer;border-radius:3px}
-.rcn:active{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.rcn{text-decoration:none;border-bottom:1.5px dotted var(--accent);padding-bottom:1px;cursor:pointer;border-radius:2px}
+.rcmk{position:absolute;z-index:39;pointer-events:none;border-bottom:2px dotted var(--accent);opacity:.8;box-sizing:border-box}
+.rcn:active{background:rgba(127,127,127,.25)}
 .rcpop{position:absolute;inset:0;z-index:60;pointer-events:none}
 .rcpopscrim{position:absolute;inset:0;background:transparent;pointer-events:auto}
 .rcpc{position:absolute;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 16px));width:min(380px,calc(100% - 28px));transform:translate(-50%,16px);opacity:0;transition:transform .2s,opacity .2s;background:var(--surf);color:var(--text);border-radius:18px;padding:14px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.28);pointer-events:auto}
@@ -1204,7 +1205,7 @@ var PDF_WORKER_B64 = "LyoqCiAqIEBsaWNzdGFydCBUaGUgZm9sbG93aW5nIGlzIHRoZSBlbnRpcm
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '30.11.2026 20:28';
+var APP_BUILD = '01.12.2026 09:26';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -3741,6 +3742,13 @@ function rcResolve(rc, pages) {
   rc.pages = pages.length; rc.resolved = { hit: hit, est: est };
   return rc;
 }
+// Rückblick mit Textankern: falls nicht (passend) aufgelöst, in der App selbst auflösen
+function rcPrep(rc, pages, n) {
+  if (!rc || !rc.chapters || !rc.chapters.length || !rc.chapters[0].a || !pages || !pages.length) return rc;
+  var ok = rc.resolved && rc.chapters.every(function (c) { return c.from > 0 && c.to > 0; }) && (!n || rc.pages === n);
+  if (!ok) { try { rcResolve(rc, pages); rc._re = null; } catch (e) {} }
+  return rc;
+}
 function rcActive() { return (R && R.recap) || (LM && LM.recap) || null; }
 function rcRe(rc) {
   if (rc._re) return rc._re;
@@ -3769,6 +3777,34 @@ function rcLinkify(t, rc, cur) {
   return h + esc(t.slice(i));
 }
 // Auf der Seite selbst: Zeile unter dem Finger finden, dann den Namen an der Stelle
+function rcSpanX(l, m) {
+  var t = l.t || '', b = l.b, w = l.w;
+  if (w && w.length === t.split(' ').length) {
+    var i0 = t.slice(0, m.s).split(' ').length - 1, i1 = t.slice(0, Math.max(m.s, m.e - 1)).split(' ').length - 1;
+    return [w[i0], i1 + 1 < w.length ? w[i1 + 1] - 0.006 : b[1]];
+  }
+  var k = (b[1] - b[0]) / Math.max(1, t.length);
+  return [b[0] + m.s * k, b[0] + m.e * k];
+}
+// Namen auf der Seite dezent markieren (gepunktet unterstrichen), nur auf den sichtbaren Seiten
+function paintNameMarks() {
+  var bk = $('#book'); if (!bk) return;
+  $$('.rcmk', bk).forEach(function (x) { x.remove(); });
+  var rc = R && R.recap, L = rc && R.txt && R.txt.lines; if (!L || R.turn) return;
+  var h = '';
+  [[R.leaves[R.cur], 0], [R.spread ? R.leaves[R.cur - 1] : null, -1]].forEach(function (pr) {
+    var lf = pr[0], off = pr[1]; if (!lf || lf.type !== 'img') return;
+    (L[lf.n - 1] || []).forEach(function (l) {
+      if (!l.b) return;
+      rcMatches(l.t, rc).forEach(function (m) {
+        if (!rcOk(rc, m.k, lf.n)) return;
+        var x = rcSpanX(l, m);
+        h += '<i class="rcmk" style="left:' + ((x[0] + off) * 100).toFixed(2) + '%;top:' + (l.b[2] * 100).toFixed(2) + '%;width:' + ((x[1] - x[0]) * 100).toFixed(2) + '%;height:' + ((l.b[3] - l.b[2]) * 100).toFixed(2) + '%"></i>';
+      });
+    });
+  });
+  if (h) bk.insertAdjacentHTML('beforeend', h);
+}
 function rcHitAt(n, fx, fy) {
   var rc = R && R.recap, L = rc && R.txt && R.txt.lines ? R.txt.lines[n - 1] : null;
   if (!L || !L.length) return null;
@@ -3780,9 +3816,9 @@ function rcHitAt(n, fx, fy) {
   });
   if (!best) return null;
   var t = best.t || '', b = best.b, ms = rcMatches(t, rc).filter(function (m) { return rcOk(rc, m.k, n); }); if (!ms.length) return null;
-  var idx = (fx - b[0]) / Math.max(0.001, b[1] - b[0]) * t.length, hit = null, hd = 1e9;
-  ms.forEach(function (m) { var d = idx < m.s ? m.s - idx : idx > m.e ? idx - m.e : 0; if (d < hd) { hd = d; hit = m; } });
-  return hit && hd <= Math.max(3, t.length * 0.05) ? hit : null;
+  var hit = null, hd = 1e9;
+  ms.forEach(function (m) { var x = rcSpanX(best, m), d = fx < x[0] ? x[0] - fx : fx > x[1] ? fx - x[1] : 0; if (d < hd) { hd = d; hit = m; } });
+  return hit && hd <= 0.03 ? hit : null;
 }
 function rcPersonInfo(e, cur) {
   var inf = null; e.info.forEach(function (i) { if (i.p <= cur) inf = i; });
@@ -3844,7 +3880,7 @@ async function openLM(issueId, preview, autoplay, focus) {
   if (preview && owns(it)) preview = false;
   var texts = textPages((await DB.get('texts', it.id)) || null);
   var lmrc = null;
-  if (!preview && kindOf(it) === 'book') { try { lmrc = await DB.get('texts', 'recap-' + it.id); } catch (e) {} if (lmrc && !lmrc.people) lmrc = null; }
+  if (!preview && kindOf(it) === 'book') { try { lmrc = await DB.get('texts', 'recap-' + it.id); } catch (e) {} if (lmrc && !lmrc.people) lmrc = null; if (lmrc) rcPrep(lmrc, texts, it.pageCount); }
   var nums = [];
   if (preview) nums = samplePagesOf(it); else for (var n = 1; n <= it.pageCount; n++) nums.push(n);
   var paras = [];
@@ -4544,12 +4580,14 @@ function openReader(issueId, preview, startPage) {
   if (!startPage && !preview && prevPos && kindOf(it) === 'book') startPage = prevPos.p;
   if (startPage) { var si = leaves.findIndex(function (l) { return l.type === 'img' && l.n === Number(startPage); }); if (si >= 0) start = si; }
   R = { it: it, preview: preview, leaves: leaves, cur: start, fdir: 0, fp: 0, anim: false, txt: null, prevPos: prevPos };
-  DB.get('texts', it.id).then(function (rec) { if (R && R.it.id === it.id) R.txt = rec || null; });
+  var txP = DB.get('texts', it.id).then(function (rec) { if (R && R.it.id === it.id) R.txt = rec || null; return rec; }).catch(function () { return null; });
   DB.get('texts', 'toc-' + it.id).then(function (t) { if (R && R.it.id === it.id && tocHas(t)) { R.toc = t; var b = $('#rtocbtn'); if (b) b.hidden = !(t.entries || []).length; paintTocHot(); } }).catch(function () {});
   DB.get('texts', comicKey(it)).then(function (p) { if (R && R.it.id === it.id && hasPanels(p)) { R.pan = p; var b = $('#rgvbtn'); if (b) b.hidden = false; } }).catch(function () {});
-  if (!preview && kindOf(it) === 'book') DB.get('texts', 'recap-' + it.id).then(function (rc) {
+  if (!preview && kindOf(it) === 'book') Promise.all([DB.get('texts', 'recap-' + it.id), txP]).then(function (arr) {
+    var rc = arr[0];
     if (!R || R.it.id !== it.id || !rc || !rc.chapters) return;
-    R.recap = rc; var b = $('#rrecapbtn'); if (b) b.hidden = false;
+    rcPrep(rc, textPages(arr[1] || null), it.pageCount);
+    R.recap = rc; var b = $('#rrecapbtn'); if (b) b.hidden = false; paintNameMarks();
     // Nach einer Lesepause automatisch zeigen, was bisher geschah
     var pp = R.prevPos, days = pp ? (Date.now() - pp.t) / 864e5 : 0;
     if (pp && days >= RC_PAUSE_DAYS && rc.chapters.length && pp.p >= rc.chapters[0].from) setTimeout(function () { if (R && R.recap === rc) openRecap('story', { days: Math.floor(days) }); }, 700);
@@ -4839,6 +4877,7 @@ function updateBook() {
   syncRibbon();
   syncTextMark();
   if (!T) rcTrack();
+  paintNameMarks();
   var flapw = $('#flapw'), flap = $('#flap'), ush = $('#ushadow');
   if (geo) {
     var nx = geo.n[0], ny = geo.n[1], k = geo.M[0] * nx + geo.M[1] * ny;
@@ -6417,7 +6456,7 @@ async function openTextEpub(buf, idx, opf, spine, tag, txt, opfPath) {
         texts[base + pg].push(t); boxes[base + pg].push(b || [0, 1, 0, 1]);
         // Zeilen: Wort für Wort messen, Wörter auf gleicher Höhe ergeben eine Zeile
         var cur = null, rg = document.createRange(), tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), tn;
-        var flush = function () { if (cur && cur.t) lines[base + cur.pg].push({ t: cur.t, b: [cur.x0, cur.x1, cur.y0, cur.y1].map(r3) }); cur = null; };
+        var flush = function () { if (cur && cur.t) lines[base + cur.pg].push({ t: cur.t, b: [cur.x0, cur.x1, cur.y0, cur.y1].map(r3), w: cur.w }); cur = null; };
         while ((tn = tw.nextNode())) {
           var sv = tn.nodeValue, wre = /\S+/g, wm;
           while ((wm = wre.exec(sv))) {
@@ -6425,8 +6464,8 @@ async function openTextEpub(buf, idx, opf, spine, tag, txt, opfPath) {
             var rr = rg.getClientRects(); if (!rr.length) continue;
             var r0 = rr[0], pg2 = Math.floor((r0.left - fr.left + 2) / STRIDE); if (pg2 < 0 || pg2 >= n) continue;
             var wx0 = (r0.left - fr.left - pg2 * STRIDE + PX) / PW, wx1 = (r0.right - fr.left - pg2 * STRIDE + PX) / PW, wy0 = (r0.top - fr.top + PT) / PH, wy1 = (r0.bottom - fr.top + PT) / PH;
-            if (!cur || cur.pg !== pg2 || Math.abs(wy0 - cur.y0) > 0.008) { flush(); cur = { pg: pg2, t: '', x0: wx0, x1: wx1, y0: wy0, y1: wy1 }; }
-            cur.t += (cur.t ? ' ' : '') + wm[0]; cur.x0 = Math.min(cur.x0, wx0); cur.x1 = Math.max(cur.x1, wx1); cur.y1 = Math.max(cur.y1, wy1);
+            if (!cur || cur.pg !== pg2 || Math.abs(wy0 - cur.y0) > 0.008) { flush(); cur = { pg: pg2, t: '', w: [], x0: wx0, x1: wx1, y0: wy0, y1: wy1 }; }
+            cur.t += (cur.t ? ' ' : '') + wm[0]; cur.w.push(r3(wx0)); cur.x0 = Math.min(cur.x0, wx0); cur.x1 = Math.max(cur.x1, wx1); cur.y1 = Math.max(cur.y1, wy1);
           }
         }
         flush();
