@@ -261,6 +261,7 @@ body.full .lgsel select{font-size:13.5px!important;height:30px}
 .lsp.unread .nd{display:block}
 .lsp.mark::before{content:"";position:absolute;top:-10px;left:50%;margin-left:-4px;width:8px;height:22px;z-index:2;background:linear-gradient(90deg,#7E1619,#C9352F 45%,#E0504A 55%,#A3231F);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
 .lsp.lean{transform:rotate(7deg);margin-left:6px}
+.lsp.lspfs{background:none!important}.lsp.lspfs::after{display:none}
 .lsp.gone{visibility:hidden}
 @media (hover:hover){.lsp:hover{transform:translateY(-6px)}.lsp.lean:hover{transform:rotate(7deg) translateY(-6px)}}
 .lbookend{flex:0 0 auto;width:12px;height:120px;margin-left:14px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#555,#888 40%,#444);opacity:.7}
@@ -1251,7 +1252,7 @@ body.full .sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '01.12.2026 12:43';
+var APP_BUILD = '01.12.2026 13:02';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -2754,7 +2755,7 @@ function pullOut(el, dragged) {
   var b3 = el.classList.contains('bk'), cur = (b3 && el.querySelector('.sp') || el).getBoundingClientRect(), dragUp = 0;
   var m = /translateY\((-?[\d.]+)px\)/.exec(el.style.transform || ''); if (m) dragUp = -Number(m[1]);
   var sw = cur.width / z, sh = cur.height / z, cx = (cur.left - sr.left) / z + sw / 2, cy = (cur.top - sr.top) / z + sh / 2 + dragUp;
-  var ar = it.aspect || 1.33, W = Math.min(app.offsetWidth * 0.48, 200), H = W * ar, D = b3 ? Math.max(18, Math.min(52, (parseFloat(el.style.getPropertyValue('--w')) || 30) * H / (parseFloat(el.style.getPropertyValue('--h')) || 200))) : Math.max(sw, 10);
+  var ar = it.aspect || 1.33, W = Math.min(app.offsetWidth * 0.48, 200), H = W * ar, D = b3 ? Math.max(18, Math.min(52, (parseFloat(el.style.getPropertyValue('--w')) || 30) * H / (parseFloat(el.style.getPropertyValue('--h')) || 200))) : el.classList.contains('fsp') ? Math.max(10, Math.min(90, sw * H / Math.max(sh, 1))) : Math.max(sw, 10);   // Regal frontal: Rücken nach dem Skalieren genau so breit wie im Regal
   var c = spineCol(it), fs = el.classList.contains('fsp');
   var ov = document.createElement('div'); ov.className = 'lovl on'; ov.id = 'lovl'; ov.style.pointerEvents = 'none';
   setTimeout(function () { ov.style.pointerEvents = ''; }, 550);
@@ -2762,7 +2763,7 @@ function pullOut(el, dragged) {
     '<div class="f front" style="background-image:url(\'' + cover(it) + '\');transform:translateZ(' + (D / 2) + 'px)"><i class="lit"></i></div>' +
     (b3 ? '<div class="f" style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(-90deg) translateZ(' + (W / 2) + 'px)"><div class="lib3d" style="position:absolute;inset:0;padding:0"><div class="' + el.className.replace(/\b(out|gone|unread)\b/g, '') + '" style="' + el.getAttribute('style').replace(/transform:[^;]*;?/, '').replace(/--w:[^;]*/, '--w:' + D + 'px').replace(/--h:[^;]*/, '--h:' + H + 'px').replace(/--d:[^;]*/, '--d:0px') + '"><div class="f sp" style="transform:none">' + (el.querySelector('.sp') || {}).innerHTML + '</div></div></div></div>' +
       '<div class="f" style="left:0;top:' + ((H - D) / 2) + 'px;width:' + W + 'px;height:' + D + 'px;transform:rotateX(90deg) translateZ(' + (H / 2) + 'px);background:repeating-linear-gradient(90deg,#DCC594 0 2px,#BFA36C 2px 3px)"></div>' : '') +
-    '<div class="f"' + (b3 ? ' hidden' : '') + ' style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(-90deg) translateZ(' + (W / 2) + 'px)"><div class="lsp" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none;transition:none;--sw:' + D + 'px;--sh:' + H + 'px;--sc:' + c.bg + ';--ink:' + c.ink + '">' + (fs ? '<div class="' + el.className.replace(/\b(out|gone|lie|lieable)\b/g, '') + '" style="' + el.getAttribute('style').replace(/--w:[^;]*/, '--w:' + D + 'px').replace(/(^|;)\s*width:[^;]*/, '$1width:100%').replace(/(^|;)\s*height:[^;]*/, '$1height:100%').replace(/transform:[^;]*;?/, '') + ';position:absolute;inset:0;margin:0;transform:none;box-shadow:none;transition:none">' + el.innerHTML + '</div>' : spineHTML(it)) + '</div></div>' +
+    '<div class="f"' + (b3 ? ' hidden' : '') + ' style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(-90deg) translateZ(' + (W / 2) + 'px)"><div class="lsp' + (fs ? ' lspfs' : '') + '" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none;transition:none;--sw:' + D + 'px;--sh:' + H + 'px;--sc:' + c.bg + ';--ink:' + c.ink + '">' + (fs ? '<div class="' + el.className.replace(/\b(out|gone|lie|lieable)\b/g, '') + '" style="' + el.getAttribute('style').replace(/--w:[^;]*/, '--w:' + D + 'px').replace(/(^|;)\s*width:[^;]*/, '$1width:100%').replace(/(^|;)\s*height:[^;]*/, '$1height:100%').replace(/transform:[^;]*;?/, '') + ';position:absolute;inset:0;margin:0;transform:none;box-shadow:none;transition:none">' + el.innerHTML + '</div>' : spineHTML(it)) + '</div></div>' +
     '<div class="f edge" style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(90deg) translateZ(' + (W / 2) + 'px)"></div>' +
     '<div class="f back" style="transform:rotateY(180deg) translateZ(' + (D / 2) + 'px)"></div></div></div><div class="ldet" id="ldet" role="dialog" aria-label="' + esc(label(it)) + '"></div>';
   app.appendChild(ov);
