@@ -461,6 +461,11 @@ body.full #app.scrolled::before{content:"";position:absolute;left:0;right:0;top:
 .cxitem textarea{width:100%;box-sizing:border-box;font:14px/1.4 system-ui;border:1px solid #DADADF;border-radius:6px;padding:6px;resize:vertical}
 .kseg{display:inline-flex;margin-left:auto;background:#EEEEF1;border-radius:8px;padding:2px;gap:2px;flex:none;order:9}
 .kseg button{border:0;background:none;font:600 11.5px system-ui,-apple-system,sans-serif;color:#55555D;padding:4px 9px;border-radius:6px;cursor:pointer;height:auto;width:auto}
+.spchoice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spchoice button{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:10px;border:1.5px solid #E4E3DF;border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:#1B1B1D}
+.spchoice button i{grid-row:1/3;width:34px;height:48px;border-radius:4px 4px 2px 2px}
+.spchoice button b{font-size:13.5px}.spchoice button small{font-size:12px;color:#6B6B73}
+.spchoice button.on{border-color:#2B6CB0;background:#EAF1FB}.spchoice button.on b{color:#2B6CB0}
 .bkmd{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
 .bklist{border:1px solid #E4E3DF;border-radius:12px;background:#fff;overflow:hidden;position:sticky;top:10px;max-height:calc(100vh - 40px);overflow-y:auto}
 .bkfind{display:flex;gap:6px;padding:8px;border-bottom:1px solid #F0EEE9;position:sticky;top:0;background:#fff;z-index:1}
@@ -696,13 +701,6 @@ body:not(.tablet) .cta .roundbtn,body:not(.tablet) .cta .savebtn{width:40px;heig
 .fsp.lie{margin:0 0 1px;transform:translateX(var(--x,0));background-size:cover;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.3)}
 .fsp.lie{border-radius:2px 5px 5px 2px / 2px calc(var(--w) * .16) calc(var(--w) * .16) 2px}
 .fsp.lie:before{background:linear-gradient(270deg,rgba(0,0,0,.42),rgba(0,0,0,.12) 3px,rgba(255,255,255,.14) 5px,rgba(255,255,255,0) 9px,rgba(255,255,255,0) calc(100% - 5px),rgba(0,0,0,.3)),linear-gradient(180deg,transparent 2px,rgba(0,0,0,.38) 2px,rgba(0,0,0,.38) 3px,rgba(255,255,255,.22) 3px,rgba(255,255,255,.22) 4px,transparent 4px,transparent calc(100% - 4px),rgba(255,255,255,.14) calc(100% - 4px),rgba(255,255,255,.14) calc(100% - 3px),rgba(0,0,0,.38) calc(100% - 3px),rgba(0,0,0,.38) calc(100% - 2px),transparent calc(100% - 2px)),linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.14) 9%,rgba(255,255,255,.2) 24%,rgba(255,255,255,.07) 40%,rgba(0,0,0,0) 58%,rgba(0,0,0,.16) 82%,rgba(0,0,0,.5))}
-/* Admin-Schalter „Plastische Buchrücken“ aus: alte, flache Rücken */
-body.flatspine .fsp{border-radius:1px}
-body.flatspine .fsp:before{background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.12) 30%,rgba(255,255,255,0) 55%,rgba(0,0,0,.25))}
-body.flatspine .fsp.lie{border-radius:1px}
-body.flatspine .fsp.lie:before{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 30%,rgba(255,255,255,0) 55%,rgba(0,0,0,.25))}
-body.flatspine .fsp b{inset:6px 0 18px}
-body.flatspine .fsp.lie b{inset:0 20px 0 8px}
 .fsp.lie b{inset:4px 8px 4px 8px;writing-mode:horizontal-tb;transform:none}
 .fsp.lie b span{padding:1px 5px;white-space:nowrap}
 .fsp.lie i{left:auto;right:6px;bottom:auto;top:50%;transform:translateY(-50%)}
@@ -1252,7 +1250,7 @@ body.full .sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '01.12.2026 13:02';
+var APP_BUILD = '01.12.2026 13:23';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -1471,7 +1469,7 @@ function loadPrefs() {
     ['shelf', 'marks', 'owned', 'subs', 'flat', 'saved', 'subPlan', 'subSince', 'flatSince', 'loggedIn', 'settings', 'cfg'].forEach(function (k) { if (p[k] !== undefined) S[k] = k === 'cfg' ? Object.assign(S.cfg, p.cfg) : p[k]; });
   } catch (e) {}
 }
-var SERVER_KEYS = ['ads', 'bannerH', 'bannerSec', 'adAfter', 'accent', 'bg', 'bgLight', 'look', 'rackMat', 'magAccent', 'flat', 'mail', 'phone', 'hours', 'helpUrl', 'bot', 'botName', 'botHello', 'abos'];
+var SERVER_KEYS = ['ads', 'bannerH', 'bannerSec', 'adAfter', 'accent', 'bg', 'bgLight', 'look', 'rackMat', 'magAccent', 'flat', 'mail', 'phone', 'hours', 'helpUrl', 'bot', 'botName', 'botHello', 'abos', 'spineCover'];
 var LASTCFG = '', cfgTimer = 0;
 function serverCfg() { var o = {}; SERVER_KEYS.forEach(function (k) { if (S.cfg[k] !== undefined) o[k] = S.cfg[k]; }); return o; }
 function pushServerCfg() {
@@ -1709,7 +1707,6 @@ function themeBg(mode) {
 }
 try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { applyTheme(); }); } catch (e) {}
 function applyTheme() {
-  document.body.classList.toggle('flatspine', S.cfg.spine3d === false);
   var bg = themeBg(lookMode());
   var light = lum(bg) > 0.35;
   var text = light ? '#18181B' : '#F3F2EF';
@@ -2278,8 +2275,8 @@ var SWI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 var CSER = {};
 function flatSpine(it, tab) {
   var m = magById(it.magId) || {}, k = hash3(it.id), pc = it.totalPages || it.pageCount || 200;
-  var w = Math.max(18, Math.min(38, Math.round(14 + pc / 26))), ht = Math.round((tab ? 178 : 150) + k % (tab ? 40 : 34)), title = it.title || m.name || '';
-  return { w: w, html: '<button data-key="' + esc(it.id) + '" class="fsp' + (k % 3 === 0 ? ' serif' : '') + (isReadIt(it) ? '' : ' unread') + '" data-fsp="' + esc(it.id) + '" aria-label="' + esc(title) + '" style="--w:' + w + 'px;width:' + w + 'px;height:' + ht + 'px;background-image:url(\'' + cover(it) + '\');--bp:' + (k % 100) + '%;--lab:rgba(0,0,0,' + (0.25 + (k % 4) * .1) + ')"><b><span>' + esc(title) + '</span></b><i></i></button>' };
+  var w = Math.max(18, Math.min(38, Math.round(14 + pc / 26))), ht = Math.round((tab ? 178 : 150) + k % (tab ? 40 : 34)), title = it.title || m.name || '', pal = it.spine ? spinePal(it.spine) : BOOKCOL[k % BOOKCOL.length];
+  return { w: w, html: '<button data-key="' + esc(it.id) + '" class="fsp' + (k % 3 === 0 ? ' serif' : '') + (isReadIt(it) ? '' : ' unread') + '" data-fsp="' + esc(it.id) + '" aria-label="' + esc(title) + '" style="--w:' + w + 'px;width:' + w + 'px;height:' + ht + 'px;' + (S.cfg.spineCover === false ? 'background-color:' + pal[0] + ';color:' + pal[1] + ';--lab:transparent' : 'background-image:url(\'' + cover(it) + '\');--bp:' + (k % 100) + '%;--lab:rgba(0,0,0,' + (0.25 + (k % 4) * .1) + ')') + '"><b' + (S.cfg.spineCover === false ? ' style="color:' + pal[1] + ';text-shadow:none"' : '') + '><span>' + esc(title) + '</span></b><i></i></button>' };
 }
 // liegendes Buch: gleicher Rücken wie stehend, nur quer – Titel waagerecht lesbar
 function flatLie(it, tab) {
@@ -2761,9 +2758,9 @@ function pullOut(el, dragged) {
   setTimeout(function () { ov.style.pointerEvents = ''; }, 550);
   ov.innerHTML = '<div class="lscrim" data-act="putback" style="opacity:0"></div><div class="l3d" id="l3d"><div class="lmag" id="lmag" style="width:' + W + 'px;height:' + H + 'px">' +
     '<div class="f front" style="background-image:url(\'' + cover(it) + '\');transform:translateZ(' + (D / 2) + 'px)"><i class="lit"></i></div>' +
-    (b3 ? '<div class="f" style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(-90deg) translateZ(' + (W / 2) + 'px)"><div class="lib3d" style="position:absolute;inset:0;padding:0"><div class="' + el.className.replace(/\b(out|gone|unread)\b/g, '') + '" style="' + el.getAttribute('style').replace(/transform:[^;]*;?/, '').replace(/--w:[^;]*/, '--w:' + D + 'px').replace(/--h:[^;]*/, '--h:' + H + 'px').replace(/--d:[^;]*/, '--d:0px') + '"><div class="f sp" style="transform:none">' + (el.querySelector('.sp') || {}).innerHTML + '</div></div></div></div>' +
+    (b3 ? '<div class="f" style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(-90deg) translateZ(' + (W / 2) + 'px)"><div class="lib3d" style="position:absolute;inset:0;padding:0"><div class="' + el.className.replace(/\b(out|gone|unread)\b/g, '') + '" style="' + el.getAttribute('style').replace(/"/g, "'").replace(/transform:[^;]*;?/, '').replace(/--w:[^;]*/, '--w:' + D + 'px').replace(/--h:[^;]*/, '--h:' + H + 'px').replace(/--d:[^;]*/, '--d:0px') + '"><div class="f sp" style="transform:none">' + (el.querySelector('.sp') || {}).innerHTML + '</div></div></div></div>' +
       '<div class="f" style="left:0;top:' + ((H - D) / 2) + 'px;width:' + W + 'px;height:' + D + 'px;transform:rotateX(90deg) translateZ(' + (H / 2) + 'px);background:repeating-linear-gradient(90deg,#DCC594 0 2px,#BFA36C 2px 3px)"></div>' : '') +
-    '<div class="f"' + (b3 ? ' hidden' : '') + ' style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(-90deg) translateZ(' + (W / 2) + 'px)"><div class="lsp' + (fs ? ' lspfs' : '') + '" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none;transition:none;--sw:' + D + 'px;--sh:' + H + 'px;--sc:' + c.bg + ';--ink:' + c.ink + '">' + (fs ? '<div class="' + el.className.replace(/\b(out|gone|lie|lieable)\b/g, '') + '" style="' + el.getAttribute('style').replace(/--w:[^;]*/, '--w:' + D + 'px').replace(/(^|;)\s*width:[^;]*/, '$1width:100%').replace(/(^|;)\s*height:[^;]*/, '$1height:100%').replace(/transform:[^;]*;?/, '') + ';position:absolute;inset:0;margin:0;transform:none;box-shadow:none;transition:none">' + el.innerHTML + '</div>' : spineHTML(it)) + '</div></div>' +
+    '<div class="f"' + (b3 ? ' hidden' : '') + ' style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(-90deg) translateZ(' + (W / 2) + 'px)"><div class="lsp' + (fs ? ' lspfs' : '') + '" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none;transition:none;--sw:' + D + 'px;--sh:' + H + 'px;--sc:' + c.bg + ';--ink:' + c.ink + '">' + (fs ? '<div class="' + el.className.replace(/\b(out|gone|lie|lieable)\b/g, '') + '" style="' + el.getAttribute('style').replace(/"/g, "'").replace(/--w:[^;]*/, '--w:' + D + 'px').replace(/(^|;)\s*width:[^;]*/, '$1width:100%').replace(/(^|;)\s*height:[^;]*/, '$1height:100%').replace(/transform:[^;]*;?/, '') + ';position:absolute;inset:0;margin:0;transform:none;box-shadow:none;transition:none">' + el.innerHTML + '</div>' : spineHTML(it)) + '</div></div>' +
     '<div class="f edge" style="left:' + ((W - D) / 2) + 'px;top:0;width:' + D + 'px;height:' + H + 'px;transform:rotateY(90deg) translateZ(' + (W / 2) + 'px)"></div>' +
     '<div class="f back" style="transform:rotateY(180deg) translateZ(' + (D / 2) + 'px)"></div></div></div><div class="ldet" id="ldet" role="dialog" aria-label="' + esc(label(it)) + '"></div>';
   app.appendChild(ov);
@@ -5934,7 +5931,9 @@ function renderPanel() {
     h += '<div class="psec"><h2>Bücher</h2><div class="help" style="margin-top:0">Bücher stehen im Kiosk alle zusammen und werden nach Genre gefiltert. Links das Buch wählen, rechts bearbeiten.</div>';
     if (books.length) {
       h += '<details class="ed bkset"><summary>Einstellungen: Genres &amp; Buchrücken-Farben</summary><div class="ktools" style="margin-top:4px"><button class="ghost" id="admSpines">🎨 Buchrücken-Farben aus den Covern übernehmen</button><span id="admSpinesSt" style="font-size:12.5px;color:#2B6CB0;align-self:center"></span></div>' +
-        '<label class="ck">Plastische Buchrücken (gewölbt, mit Falz)<input type="checkbox" id="cSpine3d"' + (S.cfg.spine3d === false ? '' : ' checked') + '></label><div class="help" style="margin-top:0">Aus = flache Rücken wie früher.</div>';
+        '<div class="pf" style="margin-top:8px"><label>Buchrücken im Regal</label><div class="spchoice">' +
+          '<button type="button" data-spcov="0" class="' + (S.cfg.spineCover === false ? 'on' : '') + '"><i style="background:linear-gradient(90deg,#7A1F2B 0 33%,#1E3A4C 33% 66%,#2E6B3A 66%)"></i><b>Farbiger Rücken</b><small>Einfarbig, Farbe aus dem Feld „Rücken“ am Buch</small></button>' +
+          '<button type="button" data-spcov="1" class="' + (S.cfg.spineCover === false ? '' : 'on') + '"><i style="background:url(\'' + (books[0] ? cover(books[0]) : '') + '\') center/cover #555"></i><b>Generierter Rücken</b><small>Aus dem Cover erzeugt, mit Titel</small></button></div></div>';
       if (gs.length) h += '<div class="adblock" style="border:0;padding-top:4px"><b>Genres im Kiosk</b><div class="help">Umbenennen ändert das Genre bei allen Büchern darin – so führst du auch doppelte Genres zusammen (z. B. „Krimi“ und „Krimis“).</div>' + gs.map(function (g) { return '<div class="pf" style="display:flex;flex-direction:row;align-items:center;gap:8px;margin:6px 0 0"><input type="text" data-genrename="' + esc(g.name) + '" value="' + esc(g.name) + '" style="flex:1"><span class="help" style="margin:0;flex:none;width:70px">' + g.n + (g.n === 1 ? ' Buch' : ' Bücher') + '</span></div>'; }).join('') + '</div>';
       if (noG) h += '<div class="help">' + noG + (noG === 1 ? ' Buch hat' : ' Bücher haben') + ' noch kein Genre.</div>';
       h += '</details>';
@@ -6321,7 +6320,7 @@ function bindPanel() {
       b.disabled = true; await DB.put('mags', mag); await moveIssueTo(it, mag);
     });
   });
-  var cSp3 = $('#cSpine3d', panel); if (cSp3) cSp3.addEventListener('change', function (e) { S.cfg.spine3d = e.target.checked; savePrefs(); applyTheme(); });
+  $$('[data-spcov]', panel).forEach(function (b) { b.addEventListener('click', function () { S.cfg.spineCover = b.getAttribute('data-spcov') === '1'; $$('[data-spcov]', panel).forEach(function (x) { x.classList.toggle('on', x === b); }); savePrefs(); rerender(); toast(S.cfg.spineCover ? 'Generierte Rücken aus dem Cover' : 'Farbige Rücken'); }); });
   (function () {
     var md = $('.bkmd', panel); if (!md) return;
     var tabOf = function (d) { return d.classList.contains('tocd') ? 'toc' : d.classList.contains('rcd') ? 'rc' : 'ed'; };
