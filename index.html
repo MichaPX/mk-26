@@ -695,6 +695,13 @@ body:not(.tablet) .cta .roundbtn,body:not(.tablet) .cta .savebtn{width:40px;heig
 .fsp.lie{margin:0 0 1px;transform:translateX(var(--x,0));background-size:cover;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.3)}
 .fsp.lie{border-radius:2px 5px 5px 2px / 2px calc(var(--w) * .16) calc(var(--w) * .16) 2px}
 .fsp.lie:before{background:linear-gradient(270deg,rgba(0,0,0,.42),rgba(0,0,0,.12) 3px,rgba(255,255,255,.14) 5px,rgba(255,255,255,0) 9px,rgba(255,255,255,0) calc(100% - 5px),rgba(0,0,0,.3)),linear-gradient(180deg,transparent 2px,rgba(0,0,0,.38) 2px,rgba(0,0,0,.38) 3px,rgba(255,255,255,.22) 3px,rgba(255,255,255,.22) 4px,transparent 4px,transparent calc(100% - 4px),rgba(255,255,255,.14) calc(100% - 4px),rgba(255,255,255,.14) calc(100% - 3px),rgba(0,0,0,.38) calc(100% - 3px),rgba(0,0,0,.38) calc(100% - 2px),transparent calc(100% - 2px)),linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.14) 9%,rgba(255,255,255,.2) 24%,rgba(255,255,255,.07) 40%,rgba(0,0,0,0) 58%,rgba(0,0,0,.16) 82%,rgba(0,0,0,.5))}
+/* Admin-Schalter „Plastische Buchrücken“ aus: alte, flache Rücken */
+body.flatspine .fsp{border-radius:1px}
+body.flatspine .fsp:before{background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.12) 30%,rgba(255,255,255,0) 55%,rgba(0,0,0,.25))}
+body.flatspine .fsp.lie{border-radius:1px}
+body.flatspine .fsp.lie:before{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 30%,rgba(255,255,255,0) 55%,rgba(0,0,0,.25))}
+body.flatspine .fsp b{inset:6px 0 18px}
+body.flatspine .fsp.lie b{inset:0 20px 0 8px}
 .fsp.lie b{inset:4px 8px 4px 8px;writing-mode:horizontal-tb;transform:none}
 .fsp.lie b span{padding:1px 5px;white-space:nowrap}
 .fsp.lie i{left:auto;right:6px;bottom:auto;top:50%;transform:translateY(-50%)}
@@ -1244,7 +1251,7 @@ body.full .sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '01.12.2026 11:27';
+var APP_BUILD = '01.12.2026 12:43';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -1701,6 +1708,7 @@ function themeBg(mode) {
 }
 try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { applyTheme(); }); } catch (e) {}
 function applyTheme() {
+  document.body.classList.toggle('flatspine', S.cfg.spine3d === false);
   var bg = themeBg(lookMode());
   var light = lum(bg) > 0.35;
   var text = light ? '#18181B' : '#F3F2EF';
@@ -5924,7 +5932,8 @@ function renderPanel() {
     var noG = books.filter(function (it) { return !catKey(genreOf(it)); }).length;
     h += '<div class="psec"><h2>Bücher</h2><div class="help" style="margin-top:0">Bücher stehen im Kiosk alle zusammen und werden nach Genre gefiltert. Links das Buch wählen, rechts bearbeiten.</div>';
     if (books.length) {
-      h += '<details class="ed bkset"><summary>Einstellungen: Genres &amp; Buchrücken-Farben</summary><div class="ktools" style="margin-top:4px"><button class="ghost" id="admSpines">🎨 Buchrücken-Farben aus den Covern übernehmen</button><span id="admSpinesSt" style="font-size:12.5px;color:#2B6CB0;align-self:center"></span></div>';
+      h += '<details class="ed bkset"><summary>Einstellungen: Genres &amp; Buchrücken-Farben</summary><div class="ktools" style="margin-top:4px"><button class="ghost" id="admSpines">🎨 Buchrücken-Farben aus den Covern übernehmen</button><span id="admSpinesSt" style="font-size:12.5px;color:#2B6CB0;align-self:center"></span></div>' +
+        '<label class="ck">Plastische Buchrücken (gewölbt, mit Falz)<input type="checkbox" id="cSpine3d"' + (S.cfg.spine3d === false ? '' : ' checked') + '></label><div class="help" style="margin-top:0">Aus = flache Rücken wie früher.</div>';
       if (gs.length) h += '<div class="adblock" style="border:0;padding-top:4px"><b>Genres im Kiosk</b><div class="help">Umbenennen ändert das Genre bei allen Büchern darin – so führst du auch doppelte Genres zusammen (z. B. „Krimi“ und „Krimis“).</div>' + gs.map(function (g) { return '<div class="pf" style="display:flex;flex-direction:row;align-items:center;gap:8px;margin:6px 0 0"><input type="text" data-genrename="' + esc(g.name) + '" value="' + esc(g.name) + '" style="flex:1"><span class="help" style="margin:0;flex:none;width:70px">' + g.n + (g.n === 1 ? ' Buch' : ' Bücher') + '</span></div>'; }).join('') + '</div>';
       if (noG) h += '<div class="help">' + noG + (noG === 1 ? ' Buch hat' : ' Bücher haben') + ' noch kein Genre.</div>';
       h += '</details>';
@@ -6311,6 +6320,7 @@ function bindPanel() {
       b.disabled = true; await DB.put('mags', mag); await moveIssueTo(it, mag);
     });
   });
+  var cSp3 = $('#cSpine3d', panel); if (cSp3) cSp3.addEventListener('change', function (e) { S.cfg.spine3d = e.target.checked; savePrefs(); applyTheme(); });
   (function () {
     var md = $('.bkmd', panel); if (!md) return;
     var tabOf = function (d) { return d.classList.contains('tocd') ? 'toc' : d.classList.contains('rcd') ? 'rc' : 'ed'; };
