@@ -802,7 +802,15 @@ body:not(.tablet) .cta .roundbtn,body:not(.tablet) .cta .savebtn{width:40px;heig
 .rtitle span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rtop{gap:6px}
 .rtitle span{font-size:12px;color:var(--muted)}
-.rpage{font-size:13px;font-weight:650;color:var(--text2);padding-right:6px}
+.rpage{font-size:13px;font-weight:650;color:var(--text2);padding-right:6px;white-space:nowrap}
+.rpage i{font-style:normal}
+/* Schmales Handy: Titel weg, Seitenzahl mittig und einzeilig, mehr Abstand zwischen den Knöpfen */
+@media (max-width:480px) and (orientation:portrait){
+  .reader .rtop{flex-wrap:wrap;gap:4px;row-gap:2px}
+  .reader .rtop .rtitle{display:block;flex:1;min-width:0;visibility:hidden}
+  .reader .rtop .rpage{order:10;flex:0 0 100%;text-align:center;padding:0;font-size:12px;color:var(--muted)}
+}
+@media (max-width:380px) and (orientation:portrait){ .reader .rtop .roundbtn{width:40px;height:40px;flex-basis:40px} }
 .rstage{position:relative;flex:1;margin:4px 4px 0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .book{position:absolute}
 .book.jump .leaf{animation:fade .28s ease}
@@ -1179,6 +1187,7 @@ body.full .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;padding:
 body.full .screen{width:100vw;height:100vh;height:100dvh;border-radius:0}
 body.full .hdr{padding-top:calc(14px + env(safe-area-inset-top))}
 body.full .rtop,body.full .lmtop{padding-top:calc(8px + env(safe-area-inset-top));height:auto;min-height:64px}
+body.full .reader .rtop{padding:calc(18px + env(safe-area-inset-top)) 14px 8px;min-height:76px}
 body.full .tabs{height:calc(50px + max(env(safe-area-inset-bottom) - 12px, 4px));padding-bottom:max(env(safe-area-inset-bottom) - 12px, 4px)}
 body.full .page{bottom:calc(50px + max(env(safe-area-inset-bottom) - 12px, 4px))}
 body.full .npanel{top:calc(68px + env(safe-area-inset-top));bottom:calc(58px + max(env(safe-area-inset-bottom) - 12px, 4px))}
@@ -1202,7 +1211,7 @@ body.full .sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '01.12.2026 09:26';
+var APP_BUILD = '01.12.2026 10:13';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -3839,15 +3848,17 @@ function rcStoryHTML(cur, opt) {
   var done = C.filter(function (c) { return cur >= c.to; }), now = null;
   C.forEach(function (c) { if (cur >= c.from && cur < c.to) now = c; });
   if (opt && opt.days) h += '<div class="rcwel"><b>Willkommen zurück!</b><p>Du warst ' + (opt.days === 1 ? 'einen Tag' : opt.days + ' Tage') + ' weg. Hier steht kurz, was bisher geschah.</p><button class="bare" data-act="rcclose">Weiterlesen auf Seite ' + cur + '</button></div>';
-  if (!done.length) return h + '<div class="rcnone">' + (now ? 'Die erste Zusammenfassung erscheint,<br>wenn du Kapitel ' + now.n + ' zu Ende gelesen hast.' : 'Du bist noch vor dem ersten Kapitel.') + '</div>' + rcTip();
+  if (!done.length) return h + '<div class="rcnone">' + (now ? 'Die erste Zusammenfassung erscheint,<br>wenn du ' + (now.label ? 'den ' + esc(now.label) : 'Kapitel ' + now.n) + ' zu Ende gelesen hast.' : 'Du bist noch vor dem ersten Kapitel.') + '</div>' + rcTip();
   var last = done[done.length - 1];
-  h += '<div class="rclast"><small>Zuletzt gelesen · Kapitel ' + last.n + '</small><b>' + esc(last.title) + '</b><p>' + esc(last.sum) + '</p></div>';
+  h += '<div class="rclast"><small>Zuletzt gelesen · ' + rcLab(last) + '</small><b>' + esc(last.title) + '</b><p>' + esc(last.sum) + '</p></div>';
   if (done.length > 1) {
     h += '<details class="rcolder"><summary>Frühere Kapitel <span>' + (done.length - 1) + '</span><i></i></summary>' +
-      done.slice(0, -1).reverse().map(function (c) { return '<details class="rcch"><summary><em>' + c.n + '</em><span><b>' + esc(c.title) + '</b><small>' + esc(c.short) + '</small></span><i></i></summary><p>' + esc(c.sum) + '</p></details>'; }).join('') + '</details>';
+      done.slice(0, -1).reverse().map(function (c) { return '<details class="rcch"><summary><em>' + (c.label ? esc(c.label.charAt(0)) : c.n) + '</em><span><b>' + esc(c.title) + '</b><small>' + esc(c.short) + '</small></span><i></i></summary><p>' + esc(c.sum) + '</p></details>'; }).join('') + '</details>';
   }
   return h + rcTip();
 }
+// Kapitel-Bezeichnung: Prolog/Epilog o. Ä. über c.label, sonst „Kapitel n“
+function rcLab(c) { return c.label ? esc(c.label) : 'Kapitel ' + c.n; }
 function rcTip() { return '<div class="rcfoot">Tipp: Tippe beim Lesen auf einen Namen, um zu sehen, wer das ist.</div>'; }
 function rcInitials(e) {
   var w = e.name.replace(/[»«]/g, '').split(/\s+/).filter(function (x) { return /^[A-ZÄÖÜ]/.test(x); });
@@ -3863,7 +3874,7 @@ function openRecap(tab, opt) {
   var d = document.createElement('div'); d.className = 'rtoc rrecap'; d.id = 'rrecap';
   d.innerHTML = '<button class="bare rtocscrim" data-act="rcclose" aria-label="Rückblick schließen"></button>' +
     '<div class="rtocp" role="dialog" aria-label="Rückblick"><i class="tgrab"></i>' +
-    '<div class="tocHd"><img class="tccov" src="' + cover(it) + '" alt=""><div class="tcmeta"><small>Bisher passiert</small><b>' + esc(label(it)) + '</b><span>' + (now ? 'Kapitel ' + now.n + ' · ' : '') + 'Seite ' + cur + ' von ' + (it.totalPages || it.pageCount) + '</span>' +
+    '<div class="tocHd"><img class="tccov" src="' + cover(it) + '" alt=""><div class="tcmeta"><small>Bisher passiert</small><b>' + esc(label(it)) + '</b><span>' + (now ? rcLab(now) + ' · ' : '') + 'Seite ' + cur + ' von ' + (it.totalPages || it.pageCount) + '</span>' +
     (now ? '<span class="rcpbar"><i style="width:' + pct + '%"></i></span>' : '') + '</div>' +
     '<button class="btn roundbtn tocX" data-act="rcclose" aria-label="Schließen">' + ICON.close + '</button></div>' +
     '<div class="rcbody" id="rcbody">' + rcStoryHTML(cur, opt) + '</div></div>';
@@ -4912,10 +4923,10 @@ function updateBook() {
     var ll = SP ? R.leaves[rp - 1] : null;
     var tot = ' / ' + (R.it.totalPages || R.it.pageCount);
     if (label2) {
-      if (SP && ll && ll.type === 'img' && l && l.type === 'img') label2.textContent = 'Seite ' + ll.n + '–' + l.n + tot;
-      else if (SP && ll && ll.type === 'img') label2.textContent = 'Seite ' + ll.n + tot;
+      if (SP && ll && ll.type === 'img' && l && l.type === 'img') label2.innerHTML = '<i>Seite </i>' + ll.n + '–' + l.n + tot;
+      else if (SP && ll && ll.type === 'img') label2.innerHTML = '<i>Seite </i>' + ll.n + tot;
       else if (SP && !l && ll) label2.textContent = 'Ende';
-      else label2.textContent = l && l.type === 'img' ? 'Seite ' + l.n + tot : l && l.type === 'ad' ? 'Anzeige' : 'Leseprobe';
+      else label2.innerHTML = l && l.type === 'img' ? '<i>Seite </i>' + l.n + tot : l && l.type === 'ad' ? 'Anzeige' : 'Leseprobe';
     }
     var bar = $('#rbar'); if (bar) bar.style.width = (Math.min(n, rp + 1) / n * 100) + '%';
     syncStrip(false);
