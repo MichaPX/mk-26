@@ -262,7 +262,7 @@ body.full .lgsel select{font-size:13.5px!important;height:30px}
 .lsp.mark::before{content:"";position:absolute;top:-10px;left:50%;margin-left:-4px;width:8px;height:22px;z-index:2;background:linear-gradient(90deg,#7E1619,#C9352F 45%,#E0504A 55%,#A3231F);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
 .lsp.lean{transform:rotate(7deg);margin-left:6px}
 /* Vorführmodus */
-body.demo .fdeco,body.demo .lchip.add,body.demo .lchip.uc,body.demo .lorg .olab,body.demo .lorg .ocols,body.demo .lhint [data-fedit],body.demo .fedit,body.demo .wbtn{display:none!important}
+body.demo .fdeco,body.demo .lchip.uc,body.demo .lorg .olab,body.demo .lorg .ocols,body.demo .lhint [data-fedit],body.demo .fedit,body.demo .wbtn{display:none!important}
 .lsp.lspfs{background:none!important}.lsp.lspfs::after{display:none}
 .lsp.gone{visibility:hidden}
 @media (hover:hover){.lsp:hover{transform:translateY(-6px)}.lsp.lean:hover{transform:rotate(7deg) translateY(-6px)}}
@@ -1257,7 +1257,7 @@ body.full .sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '03.12.2026 12:57';
+var APP_BUILD = '03.12.2026 13:21';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -1713,9 +1713,11 @@ function themeBg(mode) {
   return isL ? '#121214' : b;
 }
 try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { applyTheme(); }); } catch (e) {}
-function demoOn() { return S.cfg.demo === true; }   // Vorführmodus: Rückblick, Chatbot und Bibliothek-Extras ausblenden
+function demoOn() { return S.cfg.demo === true; }
+function demoMsg() { toast('Nicht im Präsentationsmodus zugelassen'); }   // Vorführmodus: Rückblick, Chatbot und Bibliothek-Extras ausblenden
 function applyTheme() {
   document.body.classList.toggle('demo', demoOn());
+  if (demoOn() && S.libView && S.libView !== 'grid') S.libView = 'grid';   // Präsentation: Bibliothek nur als Raster
   var bg = themeBg(lookMode());
   var light = lum(bg) > 0.35;
   var text = light ? '#18181B' : '#F3F2EF';
@@ -2602,7 +2604,7 @@ function libBarHTML(lib, keys) {
   return libBarRest(h, vsw, keys, G);
 }
 function vswHTML() {
-  return '<div class="lsw" role="radiogroup" aria-label="Ansicht">' + [['grid', 'Raster'], ['shelf', 'Regal'], ['kiosk', 'Kiosk'], ['car', 'Karussell']].filter(function (v) { return !(demoOn() && v[0] === 'car'); }).map(function (v) { return '<button class="bare' + ((S.libView || 'grid') === v[0] ? ' on' : '') + '" data-act="libview" data-arg="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>';
+  return '<div class="lsw" role="radiogroup" aria-label="Ansicht">' + [['grid', 'Raster'], ['shelf', 'Regal'], ['kiosk', 'Kiosk'], ['car', 'Karussell']].map(function (v) { return '<button class="bare' + ((S.libView || 'grid') === v[0] ? ' on' : '') + '" data-act="libview" data-arg="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>';
 }
 function libBarRest(h, vsw, keys, G) {
   var spatial = S.libView === 'rack';   // 3D-Regal gruppiert selbst (Genre / Comics)
@@ -5505,11 +5507,12 @@ var ACT = {
   },
   rackedit: function () { S.rackEdit = !S.rackEdit; render(); },
   rackreset: function () { shelfSt()[S.libView === 'kiosk' ? 'posK' : 'pos'] = {}; savePrefs(); render(); },
-  libview: function (v) { S.libView = v; S.rackEdit = false; S.fedit = false; render(); },   // bewusst nicht gespeichert: jeder App-Start beginnt mit dem Raster
+  libview: function (v) { if (demoOn() && v !== 'grid') { demoMsg(); return; } S.libView = v; S.rackEdit = false; S.fedit = false; render(); },   // bewusst nicht gespeichert: jeder App-Start beginnt mit dem Raster
   libfilter: function (f) { S.libFilter = f; var sc = $('#kpage') ? $('#kpage').scrollTop : 0; render(); },
   libgroup: function (g) { S.libGroup = g; S.settings.libGroup = g; savePrefs(); render(); },
   libjump: function (i) { var sec = $('#lg' + i), pg = $('#kpage'), bar = $('.lbar'); if (sec && pg) pg.scrollTo({ top: sec.offsetTop - (bar ? bar.offsetHeight : 0) - 70, behavior: 'smooth' }); },
   libnewcol: function () {
+    if (demoOn()) { demoMsg(); return; }
     var nm = window.prompt('Name für das neue Fach (z. B. „Zum Nachschlagen“):');
     var c = libNewCol(nm); if (!c) return;
     S.libFilter = 'c:' + c.id; render(); toast('Fach „' + c.name + '“ angelegt – ordne Hefte über „Fächer“ zu');
@@ -5656,6 +5659,7 @@ var ACT = {
   },
   flip: function (d) { if (R) { R.peek = false; R.turn = R.anim ? R.turn : null; } flip(Number(d)); },
   news: function () {
+    if (demoOn()) { demoMsg(); return; }
     S.newsOpen = true; S.newsArt = null; S.newsScroll = 0; S.menu = false; S.anim = true;
     var mx = 0; S.news.forEach(function (n) { if (!n.hidden) mx = Math.max(mx, n.created || 0); });
     try { if (mx) localStorage.setItem('magazinKioskNewsSeen', String(mx)); } catch (e) {}
@@ -6066,8 +6070,8 @@ function renderPanel() {
     '<div class="help">Public ID dieses Geräts: <b>' + publicId() + '</b></div></div>';
 
   /* Präsentation */
-  h += '<div class="psec"><h2>Vorführmodus</h2><div class="help" style="margin-top:0">Zum Präsentieren: Kiosk, Regal, Cover und Blättern bleiben, ausgeblendet werden Rückblick &amp; Personen, Chatbot, eigene Fächer, Regal einräumen, Deko und Karussell. Deine Titel bleiben sichtbar.</div>' +
-    '<label class="ck">Vorführmodus an<input type="checkbox" id="cDemo"' + (demoOn() ? ' checked' : '') + '></label></div>';
+  h += '<div class="psec"><h2>Präsentationsmodus</h2><div class="help" style="margin-top:0">Zum Präsentieren: Kiosk, Cover und Blättern bleiben. Die Bibliothek zeigt nur das Raster. Regal, Kiosk-Ansicht, Karussell, eigene Fächer und News melden „Nicht im Präsentationsmodus zugelassen“. Rückblick, Chatbot, Deko und Regal einräumen sind ausgeblendet. Deine Titel bleiben sichtbar.</div>' +
+    '<label class="ck">Präsentationsmodus an<input type="checkbox" id="cDemo"' + (demoOn() ? ' checked' : '') + '></label></div>';
   h += '<div class="psec"><h2>Kauf &amp; Demo</h2>' +
     '<div class="help" style="margin-top:0">Ob ein Magazin gratis, nur einzeln oder mit Abos verkauft wird, stellst du oben bei „Magazin-Leiste“ je Magazin ein – und bei Bedarf je Ausgabe unter „Ausgabe bearbeiten“.</div>' +
     '<label class="ck">Preis Kiosk-Flatrate<input type="text" id="cFlat" value="' + esc(S.cfg.flat) + '"></label>' +
@@ -6556,7 +6560,7 @@ function bindPanel() {
   $('#cRack', panel).addEventListener('change', function (e) { S.cfg.rackMat = e.target.value; savePrefs(); applyTheme(); if (S.screen !== 'library') { S.screen = 'library'; S.libView = 'kiosk'; } rerender(); });
   $('#cLook', panel).addEventListener('change', function (e) { S.cfg.look = e.target.value; delete S.settings.look; savePrefs(); applyTheme(); rerender(); });
   $('#cAccent', panel).addEventListener('input', function (e) { S.cfg.accent = e.target.value; savePrefs(); applyTheme(); });
-  var cDm = $('#cDemo', panel); if (cDm) cDm.addEventListener('change', function (e) { S.cfg.demo = e.target.checked; savePrefs(); applyTheme(); rerender(); toast(S.cfg.demo ? 'Vorführmodus an' : 'Vorführmodus aus'); });
+  var cDm = $('#cDemo', panel); if (cDm) cDm.addEventListener('change', function (e) { S.cfg.demo = e.target.checked; savePrefs(); applyTheme(); rerender(); toast(S.cfg.demo ? 'Präsentationsmodus an' : 'Präsentationsmodus aus'); });
   $('#cMagAcc', panel).addEventListener('change', function (e) { S.cfg.magAccent = e.target.checked; savePrefs(); applyTheme(); });
 
   /* Werbung / Demo */
