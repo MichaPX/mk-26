@@ -253,6 +253,8 @@ body.full .lgsel select{font-size:13.5px!important;height:30px}
 .lsp.unread .nd{display:block}
 .lsp.mark::before{content:"";position:absolute;top:-10px;left:50%;margin-left:-4px;width:8px;height:22px;z-index:2;background:linear-gradient(90deg,#7E1619,#C9352F 45%,#E0504A 55%,#A3231F);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
 .lsp.lean{transform:rotate(7deg);margin-left:6px}
+/* Vorführmodus */
+body.demo .fdeco,body.demo .lchip.add,body.demo .lchip.uc,body.demo .lorg .olab,body.demo .lorg .ocols,body.demo .lhint [data-fedit],body.demo .fedit,body.demo .wbtn{display:none!important}
 .lsp.lspfs{background:none!important}.lsp.lspfs::after{display:none}
 .lsp.gone{visibility:hidden}
 @media (hover:hover){.lsp:hover{transform:translateY(-6px)}.lsp.lean:hover{transform:rotate(7deg) translateY(-6px)}}
@@ -1257,7 +1259,7 @@ var PDF_WORKER_B64 = "LyoqCiAqIEBsaWNzdGFydCBUaGUgZm9sbG93aW5nIGlzIHRoZSBlbnRpcm
 /* ================= Grundlagen ================= */
 var MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 var STEP = 186;
-var APP_BUILD = '01.12.2026 13:56';
+var APP_BUILD = '03.12.2026 12:57';
 var ZOOM = 1;
 var NOW = new Date();
 var app = document.getElementById('app');
@@ -1476,7 +1478,7 @@ function loadPrefs() {
     ['shelf', 'marks', 'owned', 'subs', 'flat', 'saved', 'subPlan', 'subSince', 'flatSince', 'loggedIn', 'settings', 'cfg'].forEach(function (k) { if (p[k] !== undefined) S[k] = k === 'cfg' ? Object.assign(S.cfg, p.cfg) : p[k]; });
   } catch (e) {}
 }
-var SERVER_KEYS = ['ads', 'bannerH', 'bannerSec', 'adAfter', 'accent', 'bg', 'bgLight', 'look', 'rackMat', 'magAccent', 'flat', 'mail', 'phone', 'hours', 'helpUrl', 'bot', 'botName', 'botHello', 'abos', 'spineCover'];
+var SERVER_KEYS = ['ads', 'bannerH', 'bannerSec', 'adAfter', 'accent', 'bg', 'bgLight', 'look', 'rackMat', 'magAccent', 'flat', 'mail', 'phone', 'hours', 'helpUrl', 'bot', 'botName', 'botHello', 'abos', 'spineCover', 'demo'];
 var LASTCFG = '', cfgTimer = 0;
 function serverCfg() { var o = {}; SERVER_KEYS.forEach(function (k) { if (S.cfg[k] !== undefined) o[k] = S.cfg[k]; }); return o; }
 function pushServerCfg() {
@@ -1713,7 +1715,9 @@ function themeBg(mode) {
   return isL ? '#121214' : b;
 }
 try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { applyTheme(); }); } catch (e) {}
+function demoOn() { return S.cfg.demo === true; }   // Vorführmodus: Rückblick, Chatbot und Bibliothek-Extras ausblenden
 function applyTheme() {
+  document.body.classList.toggle('demo', demoOn());
   var bg = themeBg(lookMode());
   var light = lum(bg) > 0.35;
   var text = light ? '#18181B' : '#F3F2EF';
@@ -1812,7 +1816,7 @@ function render() {
   LP = null;
   if (S.screen === 'library' && S.libView === 'kiosk') bind3d();
   if (S.screen === 'library' && S.libView === 'shelf') bindFlat();
-  if (S.screen === 'library' && S.libView === 'car') bindLibCar();
+  if (S.screen === 'library' && S.libView === 'car' && !demoOn()) bindLibCar();
   var gs = $('[data-groupsel]'); if (gs) gs.addEventListener('change', function () { ACT.libgroup(gs.value); });
   app.classList.remove('scrolled');
   var kp = $('#kpage'); if (kp && (S.screen === 'library' || S.screen === 'kiosk')) { var sc = function () { app.classList.toggle('scrolled', kp.scrollTop > 8); }; kp.addEventListener('scroll', sc, { passive: true }); sc(); }
@@ -2085,7 +2089,7 @@ function kioskHTML() {
     (S.yearMenu ? '<button class="yscrim" data-act="ymenu" aria-label="Schließen"></button><div class="ypop" role="listbox" aria-label="Jahrgang wählen">' + ys.map(function (y) {
       return '<button class="bare yopt' + (y === S.year ? ' on' : '') + '" role="option" aria-selected="' + (y === S.year) + '" data-act="year" data-arg="' + y + '"><b>' + y + '</b><span>' + yCount(y) + '</span>' + (y === S.year ? ICON.tick : '<i></i>') + '</button>';
     }).join('') + '</div>' : '') +
-    '</div>' + (S.cfg.bot !== false ? '<button class="bare wbtn' + (S.chat ? ' open' : '') + '" data-act="chat" aria-label="Chat mit ' + esc(S.cfg.botName || 'Wolly') + ' öffnen" aria-expanded="' + !!S.chat + '">' + wollySVG(false) + (S.chatSeen ? '' : '<span class="ping" aria-hidden="true"></span>') + '</button>' : '') +
+    '</div>' + (S.cfg.bot !== false && !demoOn() ? '<button class="bare wbtn' + (S.chat ? ' open' : '') + '" data-act="chat" aria-label="Chat mit ' + esc(S.cfg.botName || 'Wolly') + ' öffnen" aria-expanded="' + !!S.chat + '">' + wollySVG(false) + (S.chatSeen ? '' : '<span class="ping" aria-hidden="true"></span>') + '</button>' : '') +
     '<div style="flex:1"></div>' +
     '<div class="views" role="group" aria-label="Ansicht"><button class="bare' + (S.view === 'swipe' ? ' on' : '') + '" data-act="view" data-arg="swipe" aria-label="Wischen" aria-pressed="' + (S.view === 'swipe') + '">' + ICON.swipe + '</button>' +
     '<button class="bare' + (S.view === 'grid' ? ' on' : '') + '" data-act="view" data-arg="grid" aria-label="Alle Ausgaben des Jahres" aria-pressed="' + (S.view === 'grid') + '">' + ICON.grid + '</button></div>' + (S.chat ? chatHTML() : '') + '</div>';
@@ -2600,7 +2604,7 @@ function libBarHTML(lib, keys) {
   return libBarRest(h, vsw, keys, G);
 }
 function vswHTML() {
-  return '<div class="lsw" role="radiogroup" aria-label="Ansicht">' + [['grid', 'Raster'], ['shelf', 'Regal'], ['kiosk', 'Kiosk'], ['car', 'Karussell']].map(function (v) { return '<button class="bare' + ((S.libView || 'grid') === v[0] ? ' on' : '') + '" data-act="libview" data-arg="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>';
+  return '<div class="lsw" role="radiogroup" aria-label="Ansicht">' + [['grid', 'Raster'], ['shelf', 'Regal'], ['kiosk', 'Kiosk'], ['car', 'Karussell']].filter(function (v) { return !(demoOn() && v[0] === 'car'); }).map(function (v) { return '<button class="bare' + ((S.libView || 'grid') === v[0] ? ' on' : '') + '" data-act="libview" data-arg="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>';
 }
 function libBarRest(h, vsw, keys, G) {
   var spatial = S.libView === 'rack';   // 3D-Regal gruppiert selbst (Genre / Comics)
@@ -3031,7 +3035,7 @@ function libraryHTML() {
     // Regal = Bücher & Comics, Ständer/Kiosk = Zeitschriften, Raster = alles
     var vl = S.libView === 'shelf' ? lib.filter(isBookish) : (S.libView === 'rack' || S.libView === 'kiosk') ? lib.filter(function (it) { return !isBookish(it); }) : lib;
     if (vl !== lib && !vl.length) return h + libBarHTML(vl, []) + '<div class="lempty">' + (S.libView === 'shelf' ? 'Im Regal stehen deine Bücher und Comics.<br>Du hast noch keine.' : 'Im Kiosk stehen deine Zeitschriften.<br>Du hast noch keine.') + '</div></div>';
-    if (S.libView === 'car') { h += libBarHTML(lib, null); return h + libCarHTML(lib.filter(libMatch)) + '</div>'; }
+    if (S.libView === 'car' && !demoOn()) { h += libBarHTML(lib, null); return h + libCarHTML(lib.filter(libMatch)) + '</div>'; }
     var sh = S.libView === 'shelf' ? libFlatRegalHTML(vl) : S.libView === 'kiosk' ? lib3dKioskHTML(vl) : null;
     h += libBarHTML(vl, sh && sh.keys);
     if (sh) return h + sh.html + '</div>';
@@ -4106,7 +4110,7 @@ async function openLM(issueId, preview, autoplay, focus) {
   if (preview && owns(it)) preview = false;
   var texts = textPages((await DB.get('texts', it.id)) || null);
   var lmrc = null;
-  if (!preview && kindOf(it) === 'book') { try { lmrc = await DB.get('texts', 'recap-' + it.id); } catch (e) {} if (lmrc && !lmrc.people) lmrc = null; if (lmrc) rcPrep(lmrc, texts, it.pageCount); }
+  if (!preview && !demoOn() && kindOf(it) === 'book') { try { lmrc = await DB.get('texts', 'recap-' + it.id); } catch (e) {} if (lmrc && !lmrc.people) lmrc = null; if (lmrc) rcPrep(lmrc, texts, it.pageCount); }
   var nums = [];
   if (preview) nums = samplePagesOf(it); else for (var n = 1; n <= it.pageCount; n++) nums.push(n);
   var paras = [];
@@ -4813,7 +4817,7 @@ function openReader(issueId, preview, startPage) {
   var txP = DB.get('texts', it.id).then(function (rec) { if (R && R.it.id === it.id) R.txt = rec || null; return rec; }).catch(function () { return null; });
   DB.get('texts', 'toc-' + it.id).then(function (t) { if (R && R.it.id === it.id && tocHas(t)) { R.toc = t; var b = $('#rtocbtn'); if (b) b.hidden = !(t.entries || []).length; paintTocHot(); } }).catch(function () {});
   DB.get('texts', comicKey(it)).then(function (p) { if (R && R.it.id === it.id && hasPanels(p)) { R.pan = p; var b = $('#rgvbtn'); if (b) b.hidden = false; } }).catch(function () {});
-  if (!preview && kindOf(it) === 'book') Promise.all([DB.get('texts', 'recap-' + it.id), txP]).then(function (arr) {
+  if (!preview && !demoOn() && kindOf(it) === 'book') Promise.all([DB.get('texts', 'recap-' + it.id), txP]).then(function (arr) {
     var rc = arr[0];
     if (!R || R.it.id !== it.id || !rc || !rc.chapters) return;
     rcPrep(rc, textPages(arr[1] || null), it.pageCount);
@@ -6064,6 +6068,8 @@ function renderPanel() {
     '<div class="help">Public ID dieses Geräts: <b>' + publicId() + '</b></div></div>';
 
   /* Präsentation */
+  h += '<div class="psec"><h2>Vorführmodus</h2><div class="help" style="margin-top:0">Zum Präsentieren: Kiosk, Regal, Cover und Blättern bleiben, ausgeblendet werden Rückblick &amp; Personen, Chatbot, eigene Fächer, Regal einräumen, Deko und Karussell. Deine Titel bleiben sichtbar.</div>' +
+    '<label class="ck">Vorführmodus an<input type="checkbox" id="cDemo"' + (demoOn() ? ' checked' : '') + '></label></div>';
   h += '<div class="psec"><h2>Kauf &amp; Demo</h2>' +
     '<div class="help" style="margin-top:0">Ob ein Magazin gratis, nur einzeln oder mit Abos verkauft wird, stellst du oben bei „Magazin-Leiste“ je Magazin ein – und bei Bedarf je Ausgabe unter „Ausgabe bearbeiten“.</div>' +
     '<label class="ck">Preis Kiosk-Flatrate<input type="text" id="cFlat" value="' + esc(S.cfg.flat) + '"></label>' +
@@ -6552,6 +6558,7 @@ function bindPanel() {
   $('#cRack', panel).addEventListener('change', function (e) { S.cfg.rackMat = e.target.value; savePrefs(); applyTheme(); if (S.screen !== 'library') { S.screen = 'library'; S.libView = 'kiosk'; } rerender(); });
   $('#cLook', panel).addEventListener('change', function (e) { S.cfg.look = e.target.value; delete S.settings.look; savePrefs(); applyTheme(); rerender(); });
   $('#cAccent', panel).addEventListener('input', function (e) { S.cfg.accent = e.target.value; savePrefs(); applyTheme(); });
+  var cDm = $('#cDemo', panel); if (cDm) cDm.addEventListener('change', function (e) { S.cfg.demo = e.target.checked; savePrefs(); applyTheme(); rerender(); toast(S.cfg.demo ? 'Vorführmodus an' : 'Vorführmodus aus'); });
   $('#cMagAcc', panel).addEventListener('change', function (e) { S.cfg.magAccent = e.target.checked; savePrefs(); applyTheme(); });
 
   /* Werbung / Demo */
